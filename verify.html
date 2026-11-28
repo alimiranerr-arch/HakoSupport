@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17264b">
+  <title>E-posta doğrulama | HakoSupport</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .verify-wrap{max-width:520px;margin:9vh auto;padding:0 20px}
+    .verify-card{text-align:center}
+    .verify-card h1{font-size:30px}
+    .verify-status{min-height:48px;line-height:1.6;color:#64708a}
+    .verify-status.error{color:#b42318}
+    .verify-status.success{color:#167044}
+  </style>
+</head>
+<body>
+  <header class="topbar"><div class="topbar-links"><a class="brand" href="./">Hako Support</a></div></header>
+  <main class="verify-wrap">
+    <section class="panel verify-card">
+      <div class="eyebrow">HAKO SUPPORT HESAP GÜVENLİĞİ</div>
+      <h1>E-posta adresini doğrula</h1>
+      <p class="muted">Bağlantı hazır. E-posta adresini doğrulamak için aşağıdaki butona kendin basmalısın.</p>
+      <button id="verifyButton" class="btn primary full" type="button">E-postamı doğrula</button>
+      <p id="verifyStatus" class="verify-status" role="status" aria-live="polite"></p>
+      <a class="btn secondary full" href="./">HakoSupport'a dön</a>
+    </section>
+  </main>
+  <script type="module" src="verify.js"></script>
+</body>
+</html>
