@@ -104,8 +104,7 @@ $("resendVerificationBtn").onclick=async()=>{
   button.disabled=true;setMsg("verificationMessage","Doğrulama e-postası gönderiliyor...");
   try{
     await sendEmailVerification(currentUser);
-    setMsg("verificationMessage","Doğrulama e-postası gönderildi. Gelen kutunu ve Spam klasörünü kontrol et. Bağlantıya tıkladıktan sonra tekrar giriş yapabilirsin.");
-    await signOut(auth);
+    setMsg("verificationMessage","Doğrulama e-postası gönderildi. Gelen kutunu ve Spam klasörünü kontrol et. Bağlantıya tıkladıktan sonra bu sayfayı yenileyebilirsin.");
   }catch(err){
     setMsg("verificationMessage","E-posta gönderilemedi: "+(err.code||"")+" "+(err.message||"Bilinmeyen hata"),true);
     button.disabled=false;
