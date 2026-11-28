@@ -98,6 +98,30 @@ $("authForm").addEventListener("submit",async e=>{
   }catch(err){setMsg("authMessage",authError(err),true)}
 });
 $("logoutBtn").onclick=()=>signOut(auth);
+$("refreshStatusBtn").onclick=async()=>{
+  const button=$("refreshStatusBtn");
+  button.disabled=true;
+  setMsg("verificationMessage","Hesap durumu kontrol ediliyor...");
+  try{
+    if(currentUser){
+      await currentUser.reload();
+      currentUser=auth.currentUser;
+      isAdmin=(currentUser?.email||"").toLowerCase()===OWNER_EMAIL && currentUser.emailVerified===true;
+      if(isAdmin){
+        showApprovedApp();
+        setMsg("verificationMessage","E-posta doğrulandı. Yönetici hesabın açıldı.");
+      }else{
+        setMsg("verificationMessage",currentUser?.emailVerified
+          ?"E-posta doğrulandı. Yönetici onayı bekleniyor; onay geldiğinde ekran otomatik güncellenecek."
+          :"E-posta doğrulaması henüz tamamlanmamış. Gelen kutundaki doğrulama bağlantısına tıkla.");
+      }
+    }else{
+      setMsg("verificationMessage","Oturum bulunamadı. Sayfayı yenileyip tekrar giriş yap.");
+    }
+  }catch(err){
+    setMsg("verificationMessage","Durum kontrol edilemedi: "+(err.code||"")+" "+(err.message||"Bilinmeyen hata"),true);
+  }finally{button.disabled=false;}
+};
 $("resendVerificationBtn").onclick=async()=>{
   const button=$("resendVerificationBtn");
   if(!currentUser){setMsg("verificationMessage","Önce hesabına giriş yap.",true);return;}
