@@ -226,6 +226,14 @@ onAuthStateChanged(auth,async user=>{
   if(!user){$("userEmail").textContent="";activeChatId=null;selectedAdminChatId=null;return}
   $("userEmail").textContent=user.email;
   updateVerificationCooldown();
+  // Oturum açılmışsa Firestore yanıtı beklenirken boş ekran bırakma.
+  $("pendingView").classList.remove("hidden");
+  $("pendingText").textContent="Hesap durumun kontrol ediliyor...";
+  // Doğrulanmamış hesaplar, yönetici onayından bağımsız olarak uygulamaya alınmaz.
+  if(!user.emailVerified){
+    $("pendingText").textContent="E-posta adresin henüz doğrulanmadı. Yeni bağlantı göndermek için aşağıdaki butonu kullanabilirsin.";
+    return;
+  }
   // Ana yönetici, yalnızca bu e-posta ile oturum açıp e-postasını doğruladığında otomatik tanınır.
   isAdmin=(user.email||"").toLowerCase()===OWNER_EMAIL && user.emailVerified===true;
   if(isAdmin){showApprovedApp();return}
