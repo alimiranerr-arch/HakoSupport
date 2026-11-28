@@ -98,6 +98,29 @@ $("authForm").addEventListener("submit",async e=>{
   }catch(err){setMsg("authMessage",authError(err),true)}
 });
 $("logoutBtn").onclick=()=>signOut(auth);
+let verificationCooldownTimer=null;
+const verificationCooldownKey=()=> "hako_verification_resend_until_"+(currentUser?.uid||"");
+function updateVerificationCooldown(){
+  const button=$("resendVerificationBtn");
+  if(!button)return;
+  const until=Number(localStorage.getItem(verificationCooldownKey())||0);
+  const remaining=Math.max(0,Math.ceil((until-Date.now())/1000));
+  if(remaining>0){
+    button.disabled=true;
+    button.textContent="Tekrar gönder ("+String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0")+")";
+  }else{
+    button.disabled=false;
+    button.textContent="Doğrulama e-postasını tekrar gönder";
+    if(verificationCooldownTimer){clearInterval(verificationCooldownTimer);verificationCooldownTimer=null;}
+    localStorage.removeItem(verificationCooldownKey());
+  }
+}
+function startVerificationCooldown(seconds=60){
+  localStorage.setItem(verificationCooldownKey(),String(Date.now()+seconds*1000));
+  updateVerificationCooldown();
+  if(verificationCooldownTimer)clearInterval(verificationCooldownTimer);
+  verificationCooldownTimer=setInterval(updateVerificationCooldown,1000);
+}
 $("refreshStatusBtn").onclick=async()=>{
   const button=$("refreshStatusBtn");
   button.disabled=true;
@@ -125,13 +148,23 @@ $("refreshStatusBtn").onclick=async()=>{
 $("resendVerificationBtn").onclick=async()=>{
   const button=$("resendVerificationBtn");
   if(!currentUser){setMsg("verificationMessage","Önce hesabına giriş yap.",true);return;}
+  if(button.disabled)return;
   button.disabled=true;setMsg("verificationMessage","Doğrulama e-postası gönderiliyor...");
   try{
+    await currentUser.reload();
+    currentUser=auth.currentUser;
+    if(currentUser.emailVerified){
+      setMsg("verificationMessage","E-posta adresin zaten doğrulanmış. Durumu yenile butonuna bas.");
+      button.disabled=false;
+      return;
+    }
     await sendEmailVerification(currentUser);
-    setMsg("verificationMessage","Doğrulama e-postası gönderildi. Gelen kutunu ve Spam klasörünü kontrol et. Bağlantıya tıkladıktan sonra bu sayfayı yenileyebilirsin.");
+    startVerificationCooldown(60);
+    setMsg("verificationMessage","Yeni doğrulama e-postası gönderildi. Yalnızca en son gelen e-postadaki bağlantıya bir kez tıkla. Tekrar gönderme için 60 saniyelik sayaç başladı.");
   }catch(err){
+    if(err.code==="auth/too-many-requests")startVerificationCooldown(60);
+    else button.disabled=false;
     setMsg("verificationMessage","E-posta gönderilemedi: "+(err.code||"")+" "+(err.message||"Bilinmeyen hata"),true);
-    button.disabled=false;
   }
 };
 
@@ -192,6 +225,7 @@ onAuthStateChanged(auth,async user=>{
   $("appView").classList.add("hidden");$("pendingView").classList.add("hidden");$("adminPanel").classList.add("hidden");
   if(!user){$("userEmail").textContent="";activeChatId=null;selectedAdminChatId=null;return}
   $("userEmail").textContent=user.email;
+  updateVerificationCooldown();
   // Ana yönetici, yalnızca bu e-posta ile oturum açıp e-postasını doğruladığında otomatik tanınır.
   isAdmin=(user.email||"").toLowerCase()===OWNER_EMAIL && user.emailVerified===true;
   if(isAdmin){showApprovedApp();return}
