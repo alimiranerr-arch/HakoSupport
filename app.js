@@ -26,6 +26,8 @@ let mode="login", currentUser=null, isAdmin=false, profile=null, activeChatId=nu
 let stops=[], mainIdentity=null;
 const DEFAULT_SITE={id:"matematiksite",name:"MatematikSİTE"};
 const OWNER_EMAIL="alimiranerr@gmail.com";
+// Firebase doğrulama ekranı işlemi tamamladıktan sonra kullanıcıyı tekrar destek sitesine döndürür.
+const EMAIL_ACTION_SETTINGS={url:"https://alimiranerr-arch.github.io/HakoSupport/?emailVerified=1",handleCodeInApp:false};
 
 function stopAll(){stops.forEach(fn=>{try{fn()}catch{}});stops=[];}
 function setMsg(id,text,error=false){$(id).textContent=text;$(id).classList.toggle("error",error)}
@@ -82,17 +84,14 @@ $("authForm").addEventListener("submit",async e=>{
       const cred=await createUserWithEmailAndPassword(auth,email,password);
       await setDoc(doc(db,"users",cred.user.uid),{uid:cred.user.uid,email:cred.user.email,siteId,registeredSites,status:"pending",createdAt:serverTimestamp()});
       if(mainIdentity){await completeMainLink({linkId:mainIdentity.linkId});mainIdentity=null;}
-      await sendEmailVerification(cred.user);
-      await signOut(auth);
-      setMsg("authMessage","Doğrulama bağlantısını e-postana gönderdik. Önce e-postanı doğrula, ardından giriş yap. Başvurun ayrıca yönetici onayı bekleyecek.");
+      await sendEmailVerification(cred.user,EMAIL_ACTION_SETTINGS);
+      setMsg("authMessage","Doğrulama bağlantısını e-postana gönderdik. Bu sayfada kal; bağlantıya tıkladıktan sonra Durumu yenile butonunu kullan. Başvurun ayrıca yönetici onayı bekleyecek.");
     }else {
       const cred=await signInWithEmailAndPassword(auth,email,password);
       await cred.user.reload();
       if(mainIdentity){if(email.toLowerCase()!==mainIdentity.email.toLowerCase())throw new Error("Ana site ve destek hesabı e-postaları eşleşmiyor.");await completeMainLink({linkId:mainIdentity.linkId});mainIdentity=null;}
       if(!cred.user.emailVerified){
-        await sendEmailVerification(cred.user);
-        await signOut(auth);
-        setMsg("authMessage","E-posta adresin henüz doğrulanmamış. Yeni doğrulama bağlantısı gönderdik; gelen kutunu kontrol et.",true);
+        setMsg("authMessage","E-posta adresin henüz doğrulanmamış. Girişin açık kaldı; aşağıdaki ekrandan yeni doğrulama bağlantısı isteyebilirsin.",true);
       }
     }
   }catch(err){setMsg("authMessage",authError(err),true)}
@@ -134,9 +133,11 @@ $("refreshStatusBtn").onclick=async()=>{
         showApprovedApp();
         setMsg("verificationMessage","E-posta doğrulandı. Yönetici hesabın açıldı.");
       }else{
-        setMsg("verificationMessage",currentUser?.emailVerified
-          ?"E-posta doğrulandı. Yönetici onayı bekleniyor; onay geldiğinde ekran otomatik güncellenecek."
-          :"E-posta doğrulaması henüz tamamlanmamış. Gelen kutundaki doğrulama bağlantısına tıkla.");
+        if(currentUser?.emailVerified){
+          location.reload();
+          return;
+        }
+        setMsg("verificationMessage","E-posta doğrulaması henüz tamamlanmamış. Gelen kutundaki en son bağlantıyı aç veya 60 saniyelik sayaç bittikten sonra yeni bağlantı iste.");
       }
     }else{
       setMsg("verificationMessage","Oturum bulunamadı. Sayfayı yenileyip tekrar giriş yap.");
@@ -158,7 +159,7 @@ $("resendVerificationBtn").onclick=async()=>{
       button.disabled=false;
       return;
     }
-    await sendEmailVerification(currentUser);
+    await sendEmailVerification(currentUser,EMAIL_ACTION_SETTINGS);
     startVerificationCooldown(60);
     setMsg("verificationMessage","Yeni doğrulama e-postası gönderildi. Yalnızca en son gelen e-postadaki bağlantıya bir kez tıkla. Tekrar gönderme için 60 saniyelik sayaç başladı.");
   }catch(err){
