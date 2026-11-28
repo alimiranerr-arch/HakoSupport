@@ -1,6 +1,6 @@
 // Firebase Console > Project settings > Your apps bölümündeki web yapılandırması.
 export const firebaseConfig = {
-  apiKey: "AIzaSyDpDrQJfJMErU-l7hNL5aP0Qa5upVF_Bls",
+  apiKey: "AIzaSyCfylpOZHqHk_FlsX3U7e6iyIF5HXcVR6U",
   authDomain: "hakosupport-5cd3f.firebaseapp.com",
   projectId: "hakosupport-5cd3f",
   storageBucket: "hakosupport-5cd3f.firebasestorage.app",
