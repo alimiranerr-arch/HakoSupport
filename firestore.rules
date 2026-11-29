@@ -216,7 +216,7 @@ service cloud.firestore {
         && request.resource.data.title.size() <= 120
         && request.resource.data.body is string
         && request.resource.data.body.size() >= 20
-        && request.resource.data.body.size() <= 5000
+        && request.resource.data.body.size() <= 180000
         && request.resource.data.category is string
         && request.resource.data.category in ["Genel Sohbet", "OCTOPUS AquaWorld", "Matematik Macerası", "Teknik Destek", "Fikir ve Öneriler", "Duyurular"];
       allow update: if admin() || (canModerate("manageTopics")
@@ -230,7 +230,7 @@ service cloud.firestore {
           && request.resource.data.authorUid == request.auth.uid
           && request.resource.data.body is string
           && request.resource.data.body.size() >= 2
-          && request.resource.data.body.size() <= 2500;
+          && request.resource.data.body.size() <= 100000;
         allow update: if admin() || (canModerate("manageReplies")
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["hidden","moderatedAt","moderatedBy"])
           && request.resource.data.hidden is bool
