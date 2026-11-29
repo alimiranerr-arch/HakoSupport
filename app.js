@@ -25,7 +25,8 @@ const publishBugReportCall = httpsCallable(functions, "publishBugReport");
 const reviewHelpyQuotaRequestCall = httpsCallable(functions, "reviewHelpyQuotaRequest");
 let mode="login", currentUser=null, isAdmin=false, profile=null, activeChatId=null, selectedAdminChatId=null;
 let stops=[], mainIdentity=null;
-const DEFAULT_SITE={id:"matematiksite",name:"MatematikSİTE"};
+const DEFAULT_SITES=[{id:"matematiksite",name:"MatematikSİTE"},{id:"orvex",name:"ORVEX"},{id:"octopus-aquaworld",name:"OCTOPUS AquaWorld"}];
+const DEFAULT_SITE=DEFAULT_SITES[0];
 const OWNER_EMAIL="alimiranerr@gmail.com";
 // Firebase doğrulama ekranı işlemi tamamladıktan sonra kullanıcıyı tekrar destek sitesine döndürür.
 const EMAIL_ACTION_SETTINGS={url:"https://alimiranerr-arch.github.io/HakoSupport/?emailVerified=1",handleCodeInApp:false};
@@ -44,7 +45,7 @@ function authError(e){const m={"auth/email-already-in-use":"Bu e-posta zaten kay
 function siteOptions(){
   const sel=$("siteSelect"),checks=$("registeredSites");
   if(!sel)return;
-  let loadedSites=[DEFAULT_SITE];
+  let loadedSites=[...DEFAULT_SITES];
   const render=()=>{
     const previous=sel.value;
     sel.replaceChildren();
@@ -76,14 +77,14 @@ function siteOptions(){
   render();
   // Sıralamayı istemcide yaparak gereksiz birleşik indeks ihtiyacını önle.
   const unsub=onSnapshot(query(collection(db,"sites"),where("active","==",true)),snap=>{
-    loadedSites=[DEFAULT_SITE,...snap.docs
+    loadedSites=[...DEFAULT_SITES,...snap.docs
       .map(docSnap=>({id:docSnap.id,name:docSnap.data().name}))
-      .filter(site=>site.id!==DEFAULT_SITE.id&&typeof site.name==="string"&&site.name.trim())
+      .filter(site=>!DEFAULT_SITES.some(defaultSite=>defaultSite.id===site.id)&&typeof site.name==="string"&&site.name.trim())
       .sort((a,b)=>a.name.localeCompare(b.name,"tr"))];
     render();
   },error=>{
     console.warn("Proje listesi yüklenemedi; varsayılan proje gösteriliyor.",error);
-    loadedSites=[DEFAULT_SITE];
+    loadedSites=[...DEFAULT_SITES];
     render();
   });
   stops.push(unsub);
@@ -474,7 +475,7 @@ function watchErrorCodes(){
     });
   },err=>setMsg("errorCodeMessage","HAKO-2003 · Hata kodları yüklenemedi: "+err.message,true)));
 }
-function watchSites(){const root=$("siteList");const q=query(collection(db,"sites"),orderBy("createdAt","desc"));stops.push(onSnapshot(q,s=>{root.innerHTML=`<div class="ticket"><b>${DEFAULT_SITE.name}</b><p>Varsayılan site · Aktif</p></div>`;s.forEach(d=>{const x=d.data(),card=document.createElement("article");card.className="ticket";const h=document.createElement("h3");h.textContent=x.name;const b=document.createElement("button");b.className="btn secondary";b.textContent=x.active===false?"Siteyi etkinleştir":"Siteyi devre dışı bırak";b.onclick=()=>updateDoc(doc(db,"sites",d.id),{active:x.active===false});card.append(h,b);root.append(card)});},err=>{root.textContent="Site listesi yüklenemedi: "+err.message;}));}
+function watchSites(){const root=$("siteList");const q=query(collection(db,"sites"),orderBy("createdAt","desc"));stops.push(onSnapshot(q,s=>{root.innerHTML=DEFAULT_SITES.map(site=>`<div class="ticket"><b>${site.name}</b><p>Yerleşik site · Aktif</p></div>`).join("");s.forEach(d=>{const x=d.data(),card=document.createElement("article");card.className="ticket";const h=document.createElement("h3");h.textContent=x.name;const b=document.createElement("button");b.className="btn secondary";b.textContent=x.active===false?"Siteyi etkinleştir":"Siteyi devre dışı bırak";b.onclick=()=>updateDoc(doc(db,"sites",d.id),{active:x.active===false});card.append(h,b);root.append(card)});},err=>{root.textContent="Site listesi yüklenemedi: "+err.message;}));}
 function watchAdminChats(){const root=$("allChats");const q=query(collection(db,"chats"),orderBy("updatedAt","desc"));stops.push(onSnapshot(q,s=>{root.innerHTML=s.empty?'<p class="muted">Henüz canlı sohbet yok.</p>':"";s.forEach(d=>{const c=d.data(),b=document.createElement("button");b.className="ticket";b.style.width="100%";b.style.textAlign="left";const h=document.createElement("h3");h.textContent=c.email||"Kullanıcı";const p=document.createElement("p");p.textContent=(c.siteId||"")+" · "+d.id.slice(0,8);b.append(h,p);b.onclick=()=>{selectedAdminChatId=d.id;watchAdminMessages(d.id)};root.append(b)});},err=>{root.textContent="Canlı sohbetler yüklenemedi: "+err.message;}));}
 function watchAdminMessages(id){if(window.adminMessageStop)window.adminMessageStop();const q=query(collection(db,"chats",id,"messages"),orderBy("createdAt","asc"));window.adminMessageStop=onSnapshot(q,s=>{const root=$("adminChatMessages");root.innerHTML="";s.forEach(d=>{const m=d.data(),b=document.createElement("div");b.className="bubble"+(m.uid===currentUser.uid?" mine":"");b.textContent=m.text;root.append(b)});root.scrollTop=root.scrollHeight})}
 function watchUserMessages(){if(window.userMessageStop)window.userMessageStop();const q=query(collection(db,"chats",activeChatId,"messages"),orderBy("createdAt","asc"));window.userMessageStop=onSnapshot(q,s=>{const root=$("chatMessages");root.innerHTML="";s.forEach(d=>{const m=d.data(),b=document.createElement("div");b.className="bubble"+(m.uid===currentUser.uid?" mine":"");b.textContent=m.text;root.append(b)});root.scrollTop=root.scrollHeight})}
