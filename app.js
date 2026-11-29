@@ -33,15 +33,50 @@ function stopAll(){stops.forEach(fn=>{try{fn()}catch{}});stops=[];}
 function setMsg(id,text,error=false){$(id).textContent=text;$(id).classList.toggle("error",error)}
 function authError(e){const m={"auth/email-already-in-use":"Bu e-posta zaten kayıtlı.","auth/invalid-credential":"E-posta veya şifre hatalı.","auth/weak-password":"Şifre en az 6 karakter olmalı.","auth/invalid-email":"E-posta adresi geçersiz.","auth/too-many-requests":"Çok fazla deneme yapıldı. Biraz sonra tekrar dene."};return m[e.code]||e.message}
 function siteOptions(){
-  const sel=$("siteSelect"); if(!sel)return;
-  const q=query(collection(db,"sites"),where("active","==",true),orderBy("name"));
-  const unsub=onSnapshot(q,snap=>{
-    const sites=[DEFAULT_SITE,...snap.docs.map(d=>({id:d.id,name:d.data().name})).filter(s=>s.id!==DEFAULT_SITE.id)];
-    const previous=sel.value;sel.innerHTML="";
-    sites.forEach(s=>{const o=document.createElement("option");o.value=s.id;o.textContent=s.name;sel.append(o)});
-    if(sites.some(s=>s.id===previous))sel.value=previous;
-    const checks=$("registeredSites");if(checks){const chosen=new Set([...checks.querySelectorAll('input:checked')].map(x=>x.value));checks.replaceChildren();sites.forEach(site=>{const label=document.createElement("label");label.className="site-check";const input=document.createElement("input");input.type="checkbox";input.value=site.id;input.checked=chosen.has(site.id);const span=document.createElement("span");span.textContent=site.name;label.append(input,span);checks.append(label)})}
-  },()=>{sel.innerHTML=`<option value="${DEFAULT_SITE.id}">${DEFAULT_SITE.name}</option>`;});
+  const sel=$("siteSelect"),checks=$("registeredSites");
+  if(!sel)return;
+  let loadedSites=[DEFAULT_SITE];
+  const render=()=>{
+    const previous=sel.value;
+    sel.replaceChildren();
+    loadedSites.forEach(site=>{
+      const option=document.createElement("option");
+      option.value=site.id;
+      option.textContent=site.name;
+      sel.append(option);
+    });
+    if(loadedSites.some(site=>site.id===previous))sel.value=previous;
+    if(checks){
+      const chosen=new Set([...checks.querySelectorAll('input:checked')].map(input=>input.value));
+      checks.replaceChildren();
+      loadedSites.forEach(site=>{
+        const label=document.createElement("label");
+        label.className="site-check";
+        const input=document.createElement("input");
+        input.type="checkbox";
+        input.value=site.id;
+        input.checked=chosen.has(site.id);
+        const span=document.createElement("span");
+        span.textContent=site.name;
+        label.append(input,span);
+        checks.append(label);
+      });
+    }
+  };
+  // Önce varsayılan projeyi hemen göster; Firestore beklenirken alan boş kalmasın.
+  render();
+  // Sıralamayı istemcide yaparak gereksiz birleşik indeks ihtiyacını önle.
+  const unsub=onSnapshot(query(collection(db,"sites"),where("active","==",true)),snap=>{
+    loadedSites=[DEFAULT_SITE,...snap.docs
+      .map(docSnap=>({id:docSnap.id,name:docSnap.data().name}))
+      .filter(site=>site.id!==DEFAULT_SITE.id&&typeof site.name==="string"&&site.name.trim())
+      .sort((a,b)=>a.name.localeCompare(b.name,"tr"))];
+    render();
+  },error=>{
+    console.warn("Proje listesi yüklenemedi; varsayılan proje gösteriliyor.",error);
+    loadedSites=[DEFAULT_SITE];
+    render();
+  });
   stops.push(unsub);
 }
 siteOptions();
