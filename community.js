@@ -56,12 +56,12 @@ function openProfileEditor(){
  profileModal=document.createElement("div");profileModal.className="community-modal";profileModal.innerHTML='<section class="community-dialog"><button id="communityProfileClose" type="button" style="float:right">✕</button><span class="eyebrow">DİJİTAL KİMLİĞİN</span><h2>Profilini düzenle</h2><label>Görünen ad<input id="communityDisplayName" maxlength="40"></label><label>Profil açıklaması<textarea id="communityDescription" maxlength="240"></textarea></label><label>Profil fotoğrafı yükle (JPG/PNG/WebP, en fazla 5 MB)<input id="communityAvatarFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="community-muted">İstersen aşağıdaki hazır profil görsellerinden birini seçebilirsin.</p><div id="communityAvatarGrid" class="community-avatar-grid"></div><p id="communityProfileMsg" class="community-muted"></p><button id="communityProfileSave" class="community-action">Profili kaydet</button></section>';
  document.body.append(profileModal);
  $("communityDisplayName").value=profile.displayName||displayName();$("communityDescription").value=profile.description||"";
- let selected=AVATARS.find(n=>profile.avatarUrl===avatarUrl(n))||AVATARS[0],uploadedData=profile.avatarData||"";
+ let selected=userRecord?.isModerator===true?(AVATARS.find(n=>profile.avatarUrl===avatarUrl(n))||AVATARS[0]):null,uploadedData=profile.avatarData||"";
  const grid=$("communityAvatarGrid");
  if(!userRecord?.isModerator){grid.hidden=true;grid.innerHTML="<p class=\"community-muted\">Bu özel görsel galerisi yalnızca moderatör hesaplarına açıktır.</p>";} else AVATARS.forEach(name=>{const b=document.createElement("button");b.type="button";b.className="community-avatar-option"+(name===selected&&!uploadedData?" selected":"");const img=document.createElement("img");img.src=avatarUrl(name);img.alt="Hazır profil görseli";b.append(img);b.onclick=()=>{selected=name;uploadedData="";grid.querySelectorAll("button").forEach(x=>x.classList.remove("selected"));b.classList.add("selected")};grid.append(b)});
  $("communityAvatarFile").onchange=async e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>5*1024*1024||!["image/png","image/jpeg","image/webp"].includes(file.type)){$("communityProfileMsg").textContent="JPG, PNG veya WebP ve en fazla 5 MB dosya seç.";return}try{const image=new Image();const objectUrl=URL.createObjectURL(file);image.src=objectUrl;await image.decode();const canvas=document.createElement("canvas"),scale=Math.min(1,512/Math.max(image.width,image.height));canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);uploadedData=canvas.toDataURL("image/jpeg",.78);URL.revokeObjectURL(objectUrl);if(uploadedData.length>240000)throw Error("Fotoğraf sıkıştırıldıktan sonra bile çok büyük. Daha küçük bir görsel seç.");grid.querySelectorAll("button").forEach(x=>x.classList.remove("selected"));$("communityProfileMsg").textContent="Fotoğraf hazır. Kaydedince profilinde görünecek."}catch(err){$("communityProfileMsg").textContent="Fotoğraf hazırlanamadı: "+err.message}};
  $("communityProfileClose").onclick=()=>profileModal.remove();
- $("communityProfileSave").onclick=async()=>{const btn=$("communityProfileSave"),name=$("communityDisplayName").value.trim(),description=$("communityDescription").value.trim();if(name.length<2){$("communityProfileMsg").textContent="Görünen ad en az 2 karakter olmalı.";return}btn.disabled=true;try{let avatarFingerprint=uploadedData?await fingerprint(uploadedData):"asset:"+selected;await updateDoc(doc(db,"publicProfiles",current.uid),{displayName:name,description,avatarUrl:uploadedData?"":avatarUrl(selected),avatarData:uploadedData,avatarFingerprint,updatedAt:serverTimestamp()});profile=(await getDoc(doc(db,"publicProfiles",current.uid))).data();renderSummary();$("communityProfileMsg").textContent="Profilin kaydedildi." ;profileModal.remove()}catch(err){$("communityProfileMsg").textContent="Kaydedilemedi: "+err.message}finally{btn.disabled=false}};
+ $("communityProfileSave").onclick=async()=>{const btn=$("communityProfileSave"),name=$("communityDisplayName").value.trim(),description=$("communityDescription").value.trim();if(name.length<2){$("communityProfileMsg").textContent="Görünen ad en az 2 karakter olmalı.";return}btn.disabled=true;try{let avatarFingerprint=uploadedData?await fingerprint(uploadedData):"asset:"+selected;await updateDoc(doc(db,"publicProfiles",current.uid),{displayName:name,description,avatarUrl:uploadedData?"":(userRecord?.isModerator===true?avatarUrl(selected):GENERIC_AVATAR),avatarData:uploadedData,avatarFingerprint,updatedAt:serverTimestamp()});profile=(await getDoc(doc(db,"publicProfiles",current.uid))).data();renderSummary();$("communityProfileMsg").textContent="Profilin kaydedildi." ;profileModal.remove()}catch(err){$("communityProfileMsg").textContent="Kaydedilemedi: "+err.message}finally{btn.disabled=false}};
 }
 function startNotifications(uid){
  if(noticeStop)noticeStop();
@@ -132,7 +132,7 @@ async function scanExpiredWarnings(){
 }
 let adminChatStop=null;
 function startAdminChat(){
- if(!canReview())return;
+ if(!(isAdmin||userRecord?.moderatorPermissions?.adminChat===true))return;
  const root=$("communityAdminChat");if(!root)return;
  if(adminChatStop)adminChatStop();
  adminChatStop=onSnapshot(query(collection(db,"moderatorAdminChat"),orderBy("createdAt","desc"),limit(60)),snap=>{
@@ -144,6 +144,7 @@ function startAdminChat(){
 }
 
 async function syncDuplicateCases(){
+ if(!isAdmin)return;
  try{
   const [profiles,cases]=await Promise.all([getDocs(query(collection(db,"publicProfiles"),limit(500))),getDocs(query(collection(db,"banReviewCases"),where("status","==","open"),limit(500)))]);
   const existing=new Set(cases.docs.map(d=>d.data().uid));const groups=new Map();
