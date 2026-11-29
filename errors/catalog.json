@@ -280,6 +280,12 @@
           "title": "Rakip zaman aşımına uğradı",
           "message": "Eşleştirme süresi içinde uygun rakip bulunamadı.",
           "fix": "Yeni arama başlat ve aynı konu/zorlukta çevrim içi oyuncu olup olmadığını kontrol et."
+        },
+        {
+          "code": "0104",
+          "title": "Şüpheli bot davranışı / güvenlik incelemesi",
+          "message": "Mevcut H.E.L.P.Y güvenlik yönergesinde bu kod güvenlik ekibine yönlendirme gerektiren durum olarak anılıyor; kaynakta daha ayrıntılı kullanıcı mesajı tanımı bulunamadı.",
+          "fix": "Kullanıcı otomatik engelleme yapmaya çalışmamalı. Güvenlik ekibine bildirim oluşturmalı."
         }
       ]
     },
