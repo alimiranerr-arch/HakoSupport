@@ -11,7 +11,13 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
     function approved() {
-      return admin() || (signedIn() && request.auth.token.email_verified == true && userDoc().status == "approved");
+      return admin() || (signedIn() && request.auth.token.email_verified == true
+        && userDoc().status == "approved" && userDoc().status != "banned");
+    }
+    function canModerate(permission) {
+      return signedIn() && request.auth.token.email_verified == true
+        && userDoc().status == "approved" && userDoc().isModerator == true
+        && userDoc().moderatorPermissions[permission] == true;
     }
 
     match /bugReports/{reportId} {
@@ -43,6 +49,16 @@ service cloud.firestore {
     match /sites/{siteId} {
       allow read: if resource.data.active == true || admin();
       allow create, update, delete: if admin();
+    }
+
+    // Audit records are append-only; only the authenticated actor can create their own record.
+    match /auditLogs/{logId} {
+      allow read: if admin();
+      allow create: if request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.action is string
+        && request.resource.data.action.size() <= 80
+        && (admin() || canModerate("manageTopics") || canModerate("manageReplies"));
+      allow update, delete: if false;
     }
 
     match /users/{uid} {
@@ -122,7 +138,10 @@ service cloud.firestore {
         && request.resource.data.body.size() <= 5000
         && request.resource.data.category is string
         && request.resource.data.category in ["Genel Sohbet", "OCTOPUS AquaWorld", "Matematik Macerası", "Teknik Destek", "Fikir ve Öneriler", "Duyurular"];
-      allow update: if admin();
+      allow update: if admin() || (canModerate("manageTopics")
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["hidden","moderatedAt","moderatedBy"])
+        && request.resource.data.hidden is bool
+        && request.resource.data.moderatedBy == request.auth.uid);
       allow delete: if admin();
       match /replies/{replyId} {
         allow read: if true;
@@ -131,7 +150,11 @@ service cloud.firestore {
           && request.resource.data.body is string
           && request.resource.data.body.size() >= 2
           && request.resource.data.body.size() <= 2500;
-        allow update, delete: if admin();
+        allow update: if admin() || (canModerate("manageReplies")
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["hidden","moderatedAt","moderatedBy"])
+          && request.resource.data.hidden is bool
+          && request.resource.data.moderatedBy == request.auth.uid);
+        allow delete: if admin();
       }
     }
 
