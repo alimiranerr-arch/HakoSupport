@@ -133,6 +133,7 @@ function buildWidget() {
   const mascot = document.getElementById("helpyMascot");
   const setMood = (mood) => {
     const pose = poses[mood] || poses.idle;
+    if (mascot.dataset.mood === mood) return;
     // GIF aynı dosyaya geri dönse bile animasyon baştan ve kesintisiz oynasın.
     const animatedSrc = ROOT + encodeURIComponent(pose.file) + "?mood=" + encodeURIComponent(mood) + "&t=" + Date.now();
     mascot.dataset.mood = mood;
