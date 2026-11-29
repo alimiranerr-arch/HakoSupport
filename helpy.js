@@ -52,30 +52,51 @@ function addStyles() {
   const style = document.createElement("style");
   style.id = "helpyStyles";
   style.textContent = `
-    #helpyLauncher{position:fixed;right:22px;bottom:22px;z-index:1000;border:0;border-radius:999px;background:#263e78;color:#fff;padding:10px 17px 10px 10px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 32px #17264b38;cursor:pointer;font:700 14px system-ui}
-    #helpyLauncher img{width:46px;height:46px;object-fit:contain;border-radius:50%;background:#fff}
-    #helpyPanel{position:fixed;right:22px;bottom:92px;z-index:1001;width:min(380px,calc(100vw - 28px));height:min(570px,calc(100vh - 125px));background:#fff;border:1px solid #dfe5f1;border-radius:22px;box-shadow:0 18px 60px #14234735;display:flex;flex-direction:column;overflow:hidden;color:#17213b}
+    #helpyLauncher{position:fixed;right:26px;bottom:24px;z-index:1000;border:0;border-radius:18px;background:#17264b;color:#fff;padding:11px 20px 11px 12px;display:flex;align-items:center;gap:12px;box-shadow:0 12px 34px #17264b45;cursor:pointer;font:750 15px system-ui;letter-spacing:.1px}
+    #helpyLauncher img{width:52px;height:52px;object-fit:contain;border-radius:14px;background:#fff}
+    #helpyPanel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1001;width:min(1160px,calc(100vw - 64px));height:min(880px,calc(100vh - 64px));background:#fff;border:1px solid #dfe5f1;border-radius:26px;box-shadow:0 28px 100px #101d3b55;display:flex;flex-direction:column;overflow:hidden;color:#17213b}
     #helpyPanel[hidden],#helpyLauncher[hidden]{display:none}
-    .helpy-head{background:linear-gradient(120deg,#17264b,#314d89);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px}
-    .helpy-head img{width:62px;height:62px;object-fit:contain;background:#fff;border-radius:15px}
-    .helpy-head strong{display:block;font-size:16px}.helpy-head small{color:#d6def2}
-    #helpyClose{margin-left:auto;border:0;background:#ffffff20;color:#fff;border-radius:9px;padding:7px 10px;cursor:pointer}
-    #helpyMessages{flex:1;overflow:auto;padding:14px;background:#f7f8fc}
-    .helpy-msg{max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 12px;margin:8px 0;border-radius:14px;font:13px/1.5 system-ui}
-    .helpy-msg.bot{background:#fff;border:1px solid #e7eaf2}.helpy-msg.user{margin-left:auto;background:#e8efff}
-    .helpy-status{padding:7px 14px;color:#71809e;font:11px system-ui;min-height:27px}
-    #helpyForm{display:flex;gap:8px;padding:10px;border-top:1px solid #e7eaf2}
-    #helpyInput{min-width:0;flex:1;border:1px solid #dfe4ee;border-radius:11px;padding:12px;font:13px system-ui}
-    #helpySend{border:0;border-radius:11px;background:#263e78;color:#fff;padding:0 15px;font-weight:800;cursor:pointer}
+    .helpy-head{background:linear-gradient(115deg,#142347,#304d88);color:#fff;padding:18px 24px;display:flex;align-items:center;gap:16px;min-height:100px}
+    .helpy-head img{width:68px;height:68px;object-fit:contain;background:#fff;border-radius:18px;padding:3px}
+    .helpy-head strong{display:block;font-size:21px;letter-spacing:.2px}.helpy-head small{display:block;color:#d6def2;font-size:12px;margin-top:4px}
+    .helpy-head-actions{margin-left:auto;display:flex;gap:9px}
+    #helpySettingsBtn,#helpyClose{border:1px solid #ffffff35;background:#ffffff18;color:#fff;border-radius:11px;padding:10px 13px;cursor:pointer;font-weight:700}
+    #helpySettings{position:absolute;right:78px;top:82px;z-index:5;width:230px;padding:15px;background:#fff;color:#17213b;border:1px solid #dfe5f1;border-radius:16px;box-shadow:0 14px 40px #101d3b30}
+    #helpySettings[hidden]{display:none}
+    .helpy-settings-title{font-size:13px;font-weight:800;margin-bottom:10px}
+    .helpy-theme-choice{width:100%;display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #e2e6ee;background:#fff;color:#26324a;border-radius:10px;margin-top:7px;text-align:left;font-weight:700;cursor:pointer}
+    .helpy-theme-choice[aria-pressed="true"]{border-color:#4868a8;background:#edf2ff}
+    .helpy-theme-dot{width:18px;height:18px;border-radius:50%;border:1px solid #aab2c0;display:inline-block}
+    #helpyMessages{flex:1;overflow:auto;padding:26px clamp(18px,4vw,54px);background:#f5f7fb}
+    .helpy-msg{max-width:min(78%,760px);white-space:pre-wrap;overflow-wrap:anywhere;padding:15px 18px;margin:13px 0;border-radius:17px;font:15px/1.65 system-ui}
+    .helpy-msg.bot{background:#fff;border:1px solid #e5e9f1;box-shadow:0 3px 12px #15264b08}.helpy-msg.user{margin-left:auto;background:#e5edff;border:1px solid #d6e1fb}
+    .helpy-status{padding:10px 24px;color:#71809e;font:12px system-ui;min-height:34px;background:#fff}
+    #helpyForm{display:flex;gap:12px;padding:17px 22px 20px;border-top:1px solid #e7eaf2;background:#fff}
+    #helpyInput{min-width:0;flex:1;border:1px solid #d7deea;border-radius:14px;padding:16px 18px;font:15px system-ui;outline:none}
+    #helpySend{border:0;border-radius:13px;background:#263e78;color:#fff;padding:0 28px;font-weight:800;font-size:14px;cursor:pointer}
     #helpySend:disabled{opacity:.55;cursor:wait}
-    #helpyQuota{padding:7px 14px;color:#53617d;background:#fff;font:11px system-ui;border-top:1px solid #edf0f6}
-    #helpyQuotaActions{padding:0 10px 8px;background:#fff}
+    #helpyQuota{padding:10px 24px;color:#53617d;background:#fff;font:12px system-ui;border-top:1px solid #edf0f6}
+    #helpyQuotaActions{padding:0 22px 12px;background:#fff}
     #helpyQuotaActions[hidden],#helpyQuotaForm[hidden]{display:none}
-    #helpyQuotaToggle,#helpyQuotaRefresh{border:0;background:#eef2ff;color:#263e78;border-radius:9px;padding:8px 12px;font-weight:700;cursor:pointer;margin-right:6px}
-    #helpyQuotaForm{display:grid;gap:7px;margin-top:7px}
-    #helpyQuotaReason{width:100%;box-sizing:border-box;min-height:62px;resize:vertical;border:1px solid #dfe4ee;border-radius:9px;padding:9px;font:12px system-ui}
-    #helpyQuotaSubmit{border:0;border-radius:9px;background:#263e78;color:#fff;padding:9px;font-weight:700;cursor:pointer}
-    @media(max-width:480px){#helpyLauncher{right:14px;bottom:14px}#helpyPanel{right:14px;bottom:78px}}
+    #helpyQuotaToggle,#helpyQuotaRefresh{border:0;background:#eef2ff;color:#263e78;border-radius:9px;padding:9px 13px;font-weight:700;cursor:pointer;margin-right:7px}
+    #helpyQuotaForm{display:grid;gap:8px;margin-top:9px}
+    #helpyQuotaReason{width:100%;box-sizing:border-box;min-height:62px;resize:vertical;border:1px solid #dfe4ee;border-radius:9px;padding:10px;font:13px system-ui}
+    #helpyQuotaSubmit{border:0;border-radius:9px;background:#263e78;color:#fff;padding:10px;font-weight:700;cursor:pointer}
+    #helpyPanel[data-theme="dark"]{background:#17191f;color:#f1f3f6;border-color:#343943}
+    #helpyPanel[data-theme="dark"] #helpyMessages{background:#20232b}
+    #helpyPanel[data-theme="dark"] .helpy-msg.bot{background:#2b303a;border-color:#3a414d;color:#f1f3f6}
+    #helpyPanel[data-theme="dark"] .helpy-msg.user{background:#343e55;border-color:#46536d;color:#fff}
+    #helpyPanel[data-theme="dark"] .helpy-status,#helpyPanel[data-theme="dark"] #helpyQuota,#helpyPanel[data-theme="dark"] #helpyQuotaActions,#helpyPanel[data-theme="dark"] #helpyForm{background:#191c23;color:#c5cad4;border-color:#343943}
+    #helpyPanel[data-theme="dark"] #helpyInput,#helpyPanel[data-theme="dark"] #helpyQuotaReason{background:#252a33;color:#fff;border-color:#444c59}
+    #helpyPanel[data-theme="dark"] #helpySend{background:#5878bd}
+    #helpyPanel[data-theme="monochrome"]{background:#fff;color:#000;border:2px solid #000}
+    #helpyPanel[data-theme="monochrome"] .helpy-head{background:#000;color:#fff}
+    #helpyPanel[data-theme="monochrome"] #helpyMessages{background:#f1f1f1}
+    #helpyPanel[data-theme="monochrome"] .helpy-msg.bot{background:#fff;color:#000;border:1px solid #aaa;box-shadow:none}
+    #helpyPanel[data-theme="monochrome"] .helpy-msg.user{background:#dedede;color:#000;border:1px solid #888}
+    #helpyPanel[data-theme="monochrome"] .helpy-status,#helpyPanel[data-theme="monochrome"] #helpyQuota,#helpyPanel[data-theme="monochrome"] #helpyQuotaActions,#helpyPanel[data-theme="monochrome"] #helpyForm{background:#fff;color:#111;border-color:#bbb}
+    #helpyPanel[data-theme="monochrome"] #helpySend{background:#000;color:#fff}
+    @media(max-width:640px){#helpyLauncher{right:14px;bottom:14px}#helpyPanel{width:calc(100vw - 16px);height:calc(100vh - 16px);border-radius:17px}.helpy-head{padding:13px 14px;min-height:82px}.helpy-head img{width:52px;height:52px}.helpy-head strong{font-size:18px}.helpy-head small{font-size:10px}.helpy-msg{max-width:92%;font-size:14px;padding:12px 14px}#helpyForm{padding:12px}#helpySend{padding:0 17px}#helpySettings{right:12px;top:72px}}
   `;
   document.head.append(style);
 }
@@ -95,9 +116,14 @@ function buildWidget() {
   panel.innerHTML = `
     <header class="helpy-head">
       <img id="helpyMascot" src="${ROOT + poses.idle.file}" alt="Helpy">
-      <div><strong>Helpy</strong><small id="helpySubtitle">Matematik Macerası teknik destek</small></div>
-      <button id="helpyClose" type="button" aria-label="Kapat">✕</button>
+      <div><strong>H.E.L.P.Y</strong><small id="helpySubtitle">Akıllı teknik destek asistanı · Çevrim içi</small></div>
+      <div class="helpy-head-actions"><button id="helpySettingsBtn" type="button" aria-expanded="false">⚙ Ayarlar</button><button id="helpyClose" type="button" aria-label="Kapat">✕</button></div>
     </header>
+    <aside id="helpySettings" hidden><div class="helpy-settings-title">Görünüm ayarları</div>
+      <button class="helpy-theme-choice" type="button" data-theme-choice="light"><span class="helpy-theme-dot" style="background:#fff"></span>Açık tema</button>
+      <button class="helpy-theme-choice" type="button" data-theme-choice="dark"><span class="helpy-theme-dot" style="background:#252a33"></span>Koyu tema</button>
+      <button class="helpy-theme-choice" type="button" data-theme-choice="monochrome"><span class="helpy-theme-dot" style="background:linear-gradient(90deg,#000 50%,#fff 50%)"></span>Siyah-beyaz</button>
+    </aside>
     <div id="helpyMessages" aria-live="polite"></div>
     <div id="helpyQuota">Günlük mesaj hakkı kontrol ediliyor…</div>
     <div id="helpyQuotaActions" hidden><button id="helpyQuotaRefresh" type="button">Kota durumunu yenile</button><button id="helpyQuotaToggle" type="button">Daha fazla hak talep et</button><form id="helpyQuotaForm" hidden><textarea id="helpyQuotaReason" maxlength="500" minlength="15" placeholder="Ek mesaja neden ihtiyaç duyduğunu açıkla (15-500 karakter)." required></textarea><button id="helpyQuotaSubmit" type="submit">Yöneticiye gönder</button></form></div>
@@ -128,6 +154,31 @@ function buildWidget() {
   });
   document.getElementById("helpyClose").addEventListener("click", () => {
     panel.hidden = true; launcher.hidden = false; setMood("idle");
+  });
+  const settingsButton = document.getElementById("helpySettingsBtn");
+  const settingsMenu = document.getElementById("helpySettings");
+  const applyTheme = (theme) => {
+    const allowed = ["light", "dark", "monochrome"];
+    const selected = allowed.includes(theme) ? theme : "light";
+    panel.dataset.theme = selected;
+    try { localStorage.setItem("helpy-theme", selected); } catch {}
+    document.querySelectorAll("[data-theme-choice]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.themeChoice === selected));
+    });
+  };
+  let savedTheme = "light";
+  try { savedTheme = localStorage.getItem("helpy-theme") || "light"; } catch {}
+  applyTheme(savedTheme);
+  settingsButton.addEventListener("click", () => {
+    settingsMenu.hidden = !settingsMenu.hidden;
+    settingsButton.setAttribute("aria-expanded", String(!settingsMenu.hidden));
+  });
+  settingsMenu.querySelectorAll("[data-theme-choice]").forEach((button) => {
+    button.addEventListener("click", () => {
+      applyTheme(button.dataset.themeChoice);
+      settingsMenu.hidden = true;
+      settingsButton.setAttribute("aria-expanded", "false");
+    });
   });
   document.getElementById("helpyInput").addEventListener("input", () => setMood("asking"));
 
