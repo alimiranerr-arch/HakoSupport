@@ -117,7 +117,7 @@ $("authForm").addEventListener("submit",async e=>{
       const siteId=$("siteSelect").value;
       const registeredSites=[...$("registeredSites").querySelectorAll("input:checked")].map(x=>x.value);
       const cred=await createUserWithEmailAndPassword(auth,email,password);
-      await setDoc(doc(db,"users",cred.user.uid),{uid:cred.user.uid,email:cred.user.email,siteId,registeredSites,status:"pending",createdAt:serverTimestamp()});
+      await setDoc(doc(db,"users",cred.user.uid),{uid:cred.user.uid,email:cred.user.email,siteId,registeredSites,status:"pending",rank:"Kullanıcı",title:"",profileDescription:"",profileImage:"",createdAt:serverTimestamp()});
       if(mainIdentity){await completeMainLink({linkId:mainIdentity.linkId});mainIdentity=null;}
       await sendEmailVerification(cred.user,EMAIL_ACTION_SETTINGS);
       setMsg("authMessage","Doğrulama bağlantısını e-postana gönderdik. Bu sayfada kal; bağlantıya tıkladıktan sonra Durumu yenile butonunu kullan. Başvurun ayrıca yönetici onayı bekleyecek.");
