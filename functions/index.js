@@ -285,6 +285,20 @@ exports.askHelpy = onCall(
       { code: "0118", title: "Rekabet QR kodu oluşturulamadı", description: "QR kitaplığı yüklenemedi veya QR görseli üretimi hata verdi.", solution: "QR kitaplığının yüklenmesini kontrol et; geçici çözüm olarak altı karakterli davet kodunu elle paylaş veya gir." },
       { code: "0120", title: "Rakip zaman aşımına uğradı", description: "Eşleştirme süresi içinde uygun rakip bulunamadı.", solution: "Yeni rakip araması başlat. Aynı konu ve zorluk seviyesinde başka oyuncuların çevrim içi olduğundan emin ol." }
     ];
+      { code: "HAKO-1001", title: "Giriş veya kayıt başarısız", description: "Firebase Authentication e-posta/şifre veya hesap kaydı hatası.", solution: "E-posta ve şifreyi kontrol et; auth hata kodunu destek ekibine ilet." },
+      { code: "HAKO-1002", title: "Çok fazla giriş denemesi", description: "Firebase Authentication isteği geçici olarak sınırlandırdı.", solution: "Bir süre bekle ve tekrar dene." },
+      { code: "HAKO-1003", title: "E-posta doğrulanmadı", description: "Destek hesabının e-posta doğrulaması tamamlanmadı.", solution: "Doğrulama e-postasındaki bağlantıyı açıp HakoSupport'a dön." },
+      { code: "HAKO-2001", title: "Hesap kaydı okunamadı", description: "users/{uid} Firestore belgesi okunamadı.", solution: "İnterneti kontrol et; sürerse Firestore Rules ve kullanıcı belgesi izinleri yönetici tarafından incelenmeli." },
+      { code: "HAKO-2002", title: "Destek talepleri yüklenemedi", description: "tickets sorgusu başarısız oldu.", solution: "Sayfayı yenile; sürerse oturum, Firestore Rules ve sorgu izinleri incelenmeli." },
+      { code: "HAKO-2003", title: "Hata kodları yüklenemedi", description: "errorCodes koleksiyonu okunamadı.", solution: "Hesap onayını ve errorCodes okuma kuralını kontrol et." },
+      { code: "HAKO-3001", title: "H.E.L.P.Y yanıt veremedi", description: "Yapay zekâ, kota, sunucu veya sağlayıcı isteği başarısız oldu.", solution: "Biraz bekleyip tekrar dene; kota dolduysa ek hak veya yeni gün gerekir." },
+      { code: "HAKO-3002", title: "Destek aktarımı başarısız", description: "Ana site ile HakoSupport arasındaki güvenli hesap aktarımı tamamlanamadı.", solution: "Aktarımı yeniden başlat; gerekirse HakoSupport'u doğrudan aç." },
+      { code: "HAKO-4001", title: "Beklenmeyen istemci hatası", description: "Sınıflandırılmamış JavaScript hatası.", solution: "Sayfayı yenile; tekrar ederse hata metnini ve oluştuğu adımları destek ekibine ilet." },
+      { code: "ORVEX-0001", title: "Form oluşturucu başlatılamadı", description: "ORVEX form editörü istemci tarafında başlatılamadı.", solution: "Sayfayı yenile; tarayıcı konsolundaki hata metnini destek ekibine ilet." },
+      { code: "ORVEX-0002", title: "Taslak kaydedilemedi", description: "Tarayıcı yerel depolaması taslağı kaydedemedi.", solution: "Tarayıcı depolama alanını kontrol et; özel mod veya dolu depolama alanı kaydı engelleyebilir." },
+      { code: "ORVEX-0003", title: "Form doğrulaması başarısız", description: "Form alanları veya koşullu kurallar geçerli değil.", solution: "Zorunlu alanları ve koşul hedeflerini kontrol et." },
+      { code: "ORVEX-0004", title: "Form dışa aktarılamadı", description: "JSON veya yazdırılabilir çıktı üretilemedi.", solution: "Form tanımlarını kontrol edip yeniden dene." },
+      { code: "ORVEX-0005", title: "Dosya ekleme başarısız", description: "Dosya türü veya boyutu izin verilen sınırları aşıyor.", solution: "İzin verilen dosya türü ve boyutunu kontrol et." },
     const codeSnap = await db.collection("errorCodes").where("active", "==", true).limit(60).get();
     const storedKnowledge = codeSnap.docs.map((d) => {
       const x = d.data();
