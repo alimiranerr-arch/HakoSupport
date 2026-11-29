@@ -1,0 +1,38 @@
+"use strict";
+(()=>{
+ const $=id=>document.getElementById(id), state={steps:[{id:"step-1",title:"Adım 1",fields:[]}],activeStep:0,selected:null,preview:false};
+ const uid=()=>Math.random().toString(36).slice(2,9);
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const active=()=>state.steps[state.activeStep];
+ const sample={text:"Kısa yanıt",textarea:"Uzun yanıt",email:"E-posta",number:"Sayı",select:"Açılır liste",radio:"Tek seçim",checkbox:"Onay kutusu",rating:"Yıldız puanı",date:"Tarih",image:"Görsel seçimi",file:"Dosya alanı",signature:"İmza alanı",map:"Konum alanı",quiz:"Quiz sorusu"};
+ function add(type){const f={id:uid(),type,label:sample[type]||"Yeni alan",required:false,options:["Seçenek 1","Seçenek 2"],conditionField:"",conditionValue:"",placeholder:"Yanıtınızı yazın"};active().fields.push(f);state.selected=f.id;render()}
+ function render(){
+  $("stepTabs").replaceChildren();state.steps.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s.title;b.className=i===state.activeStep?"active":"";b.onclick=()=>{state.activeStep=i;state.selected=null;render()};$("stepTabs").append(b)});
+  const root=$("builder");root.replaceChildren();
+  if(!active().fields.length){const d=document.createElement("div");d.className="empty";d.textContent="Sol taraftan alan ekleyerek formunu oluşturmaya başla.";root.append(d)}
+  active().fields.forEach(f=>{const card=document.createElement("article");card.className="field-card"+(state.selected===f.id?" selected":"");card.onclick=()=>{state.selected=f.id;renderInspector();root.querySelectorAll(".field-card").forEach(x=>x.classList.remove("selected"));card.classList.add("selected")};const h=document.createElement("h3");h.textContent=f.label+(f.required?" *":"");const meta=document.createElement("div");meta.className="field-meta";meta.textContent=sample[f.type];const p=document.createElement("p");p.textContent=f.placeholder||"Alan önizlemesi";card.append(meta,h,p);if(["select","radio","quiz","image"].includes(f.type)){const op=document.createElement("p");op.textContent=f.options.join(" · ");card.append(op)}root.append(card)});
+  renderInspector();$("backStep").disabled=state.activeStep===0;$("nextStep").disabled=state.activeStep===state.steps.length-1;
+ }
+ function renderInspector(){
+  const root=$("inspectorContent"),f=active().fields.find(x=>x.id===state.selected);root.replaceChildren();if(!f){root.textContent="Düzenlemek için bir alan seç.";return}
+  const make=(label,value,onchange,type="text")=>{const l=document.createElement("label");l.textContent=label;const i=document.createElement(type==="textarea"?"textarea":"input");if(type!=="textarea")i.type=type;i.value=value||"";i.oninput=()=>onchange(i.value);l.append(i);root.append(l)};
+  make("Alan başlığı",f.label,v=>{f.label=v;render()});make("Yer tutucu",f.placeholder,v=>f.placeholder=v);
+  const req=document.createElement("label"),cb=document.createElement("input");cb.type="checkbox";cb.checked=f.required;cb.onchange=()=>{f.required=cb.checked;render()};req.append(cb,document.createTextNode(" Zorunlu alan"));root.append(req);
+  if(["select","radio","quiz","image"].includes(f.type))make("Seçenekler (her satıra bir tane)",f.options.join("\n"),v=>{f.options=v.split("\n").slice(0,30)}, "textarea");
+  const cond=document.createElement("label");cond.textContent="Koşullu gösterim: alan kimliği";const inp=document.createElement("input");inp.placeholder="Örn. "+(active().fields[0]?.id||"");inp.value=f.conditionField;inp.oninput=()=>f.conditionField=inp.value;cond.append(inp);root.append(cond);
+  make("Koşul değeri",f.conditionValue,v=>f.conditionValue=v);
+  const del=document.createElement("button");del.textContent="Alanı sil";del.onclick=()=>{active().fields=active().fields.filter(x=>x.id!==f.id);state.selected=null;render()};root.append(del);
+ }
+ function data(){return {title:$("formTitle").value,description:$("formDescription").value,steps:state.steps,updatedAt:new Date().toISOString(),version:1}}
+ function save(){try{localStorage.setItem("orvex-draft-v1",JSON.stringify(data()));$("status").textContent="Taslak bu tarayıcıya kaydedildi."}catch(e){$("status").textContent="ORVEX-0002 · Taslak kaydedilemedi: "+e.message}}
+ function preview(){const body=$("previewBody");body.replaceChildren();const d=data();const h=document.createElement("h2");h.textContent=d.title;const p=document.createElement("p");p.textContent=d.description;body.append(h,p);d.steps.forEach(s=>s.fields.forEach(f=>{const l=document.createElement("label");l.textContent=f.label+(f.required?" *":"");let input;if(f.type==="textarea")input=document.createElement("textarea");else if(["select","radio"].includes(f.type)){input=document.createElement("select");f.options.forEach(o=>{const op=document.createElement("option");op.textContent=o;input.append(op)})}else if(f.type==="rating"){input=document.createElement("select");for(let n=1;n<=5;n++){const op=document.createElement("option");op.textContent=n+" / 5";input.append(op)}}else if(f.type==="file")input=document.createElement("input"),input.type="file";else if(f.type==="date"||f.type==="email"||f.type==="number")input=document.createElement("input"),input.type=f.type;else input=document.createElement("input"),input.type="text";input.placeholder=f.placeholder||"";input.required=f.required;l.append(input);body.append(l)}));const note=document.createElement("p");note.className="status";note.textContent="Bu yalnızca yerel önizlemedir; gönderimler sunucuya iletilmez.";body.append(note);$("preview").classList.remove("hidden")}
+ document.querySelectorAll("[data-type]").forEach(b=>b.onclick=()=>add(b.dataset.type));
+ $("addStep").onclick=()=>{state.steps.push({id:"step-"+uid(),title:"Adım "+(state.steps.length+1),fields:[]});state.activeStep=state.steps.length-1;render()};
+ $("saveDraft").onclick=save;$("previewBtn").onclick=preview;$("closePreview").onclick=()=>$("preview").classList.add("hidden");
+ $("exportJson").onclick=()=>{try{const blob=new Blob([JSON.stringify(data(),null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="orvex-form.json";a.click();URL.revokeObjectURL(url);$("status").textContent="JSON dosyası oluşturuldu."}catch(e){$("status").textContent="ORVEX-0004 · "+e.message}};
+ $("printForm").onclick=()=>window.print();$("themeBtn").onclick=()=>{document.body.classList.toggle("light");$("themeBtn").textContent=document.body.classList.contains("light")?"Görünüm: açık":"Görünüm: koyu"};
+ $("backStep").onclick=()=>{state.activeStep=Math.max(0,state.activeStep-1);render()};$("nextStep").onclick=()=>{state.activeStep=Math.min(state.steps.length-1,state.activeStep+1);render()};
+ $("template").onchange=()=>{const v=$("template").value;state.steps=[{id:"step-1",title:"Adım 1",fields:[]}];state.activeStep=0;state.selected=null;if(v==="feedback"){add("text");add("rating");add("textarea")}if(v==="quiz"){add("quiz");add("radio")}if(v==="registration"){add("text");add("email");add("date");add("checkbox")}render()};
+ try{const saved=localStorage.getItem("orvex-draft-v1");if(saved){const d=JSON.parse(saved);if(Array.isArray(d.steps)&&d.steps.length){state.steps=d.steps;$("formTitle").value=d.title||"";$("formDescription").value=d.description||"";$("status").textContent="Önceki yerel taslak yüklendi."}}}catch(e){$("status").textContent="ORVEX-0002 · Taslak okunamadı"}
+ render();
+})();
