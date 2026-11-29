@@ -31,7 +31,15 @@ const EMAIL_ACTION_SETTINGS={url:"https://alimiranerr-arch.github.io/HakoSupport
 
 function stopAll(){stops.forEach(fn=>{try{fn()}catch{}});stops=[];}
 function setMsg(id,text,error=false){$(id).textContent=text;$(id).classList.toggle("error",error)}
-function authError(e){const m={"auth/email-already-in-use":"Bu e-posta zaten kayıtlı.","auth/invalid-credential":"E-posta veya şifre hatalı.","auth/weak-password":"Şifre en az 6 karakter olmalı.","auth/invalid-email":"E-posta adresi geçersiz.","auth/too-many-requests":"Çok fazla deneme yapıldı. Biraz sonra tekrar dene."};return m[e.code]||e.message}
+function supportErrorCode(e){
+ const code=String(e?.code||"");
+ if(["auth/email-already-in-use","auth/invalid-credential","auth/weak-password","auth/invalid-email","auth/user-not-found","auth/wrong-password"].includes(code))return "HAKO-1001";
+ if(code==="auth/too-many-requests")return "HAKO-1002";
+ if(code.includes("permission-denied")||code==="permission-denied")return "HAKO-2001";
+ if(code.includes("unavailable")||code.includes("network"))return "HAKO-2001";
+ return "HAKO-4001";
+}
+function authError(e){const m={"auth/email-already-in-use":"Bu e-posta zaten kayıtlı.","auth/invalid-credential":"E-posta veya şifre hatalı.","auth/weak-password":"Şifre en az 6 karakter olmalı.","auth/invalid-email":"E-posta adresi geçersiz.","auth/too-many-requests":"Çok fazla deneme yapıldı. Biraz sonra tekrar dene."};return supportErrorCode(e)+" · "+(m[e.code]||e.message||"Bilinmeyen hata")}
 function siteOptions(){
   const sel=$("siteSelect"),checks=$("registeredSites");
   if(!sel)return;
@@ -95,7 +103,7 @@ async function acceptMainHandoff(){
     setMsg("authMessage","Ana Matematik Macerası hesabın doğrulandı. Şimdi HakoSupport için ayrı bir şifre belirle.");
     if(currentUser){await completeMainLink({linkId:mainIdentity.linkId});mainIdentity=null;location.reload();}
   }catch(error){
-    setMsg("authMessage","Ana hesap bağlantısı doğrulanamadı: "+(error.message||"Bilinmeyen hata"),true);
+    setMsg("authMessage","HAKO-3002 · Ana hesap bağlantısı doğrulanamadı: "+(error.message||"Bilinmeyen hata"),true);
   }
 }
 acceptMainHandoff();
@@ -292,7 +300,7 @@ onAuthStateChanged(auth,async user=>{
   },err=>{$("pendingView").classList.remove("hidden");$("pendingText").textContent="Hesap bilgisi okunamadı: "+err.message});stops.push(unsub);
 });
 function showApprovedApp(){$("pendingView").classList.add("hidden");$("appView").classList.remove("hidden");$("adminPanel").classList.toggle("hidden",!isAdmin);if(isAdmin){watchAdminData();watchBugReports(false)}}
-function watchUserTickets(){const root=$("myTickets");const q=query(collection(db,"tickets"),where("uid","==",currentUser.uid),orderBy("createdAt","desc"));stops.push(onSnapshot(q,s=>{root.innerHTML=s.empty?'<p class="muted">Henüz destek talebin yok.</p>':"";s.forEach(d=>root.append(ticketCard(d.id,d.data(),false)));},err=>{root.textContent="Destek talepleri yüklenemedi: "+err.message;}));}
+function watchUserTickets(){const root=$("myTickets");const q=query(collection(db,"tickets"),where("uid","==",currentUser.uid),orderBy("createdAt","desc"));stops.push(onSnapshot(q,s=>{root.innerHTML=s.empty?'<p class="muted">Henüz destek talebin yok.</p>':"";s.forEach(d=>root.append(ticketCard(d.id,d.data(),false)));},err=>{root.textContent="HAKO-2002 · Destek talepleri yüklenemedi: "+err.message;}));}
 function watchAdminData(){watchAquaWorldReports();watchAdminTickets();watchAdminChats();watchPendingUsers();watchHelpyQuotaUsers();watchHelpyQuotaRequests();watchSites();watchErrorCodes();watchBugReports(true);}
 
 function watchAquaWorldReports(){
@@ -463,7 +471,7 @@ function watchErrorCodes(){
       };
       row.append(toggle,edit,remove);card.append(h,p,row);root.append(card);
     });
-  },err=>setMsg("errorCodeMessage","Hata kodları yüklenemedi: "+err.message,true)));
+  },err=>setMsg("errorCodeMessage","HAKO-2003 · Hata kodları yüklenemedi: "+err.message,true)));
 }
 function watchSites(){const root=$("siteList");const q=query(collection(db,"sites"),orderBy("createdAt","desc"));stops.push(onSnapshot(q,s=>{root.innerHTML=`<div class="ticket"><b>${DEFAULT_SITE.name}</b><p>Varsayılan site · Aktif</p></div>`;s.forEach(d=>{const x=d.data(),card=document.createElement("article");card.className="ticket";const h=document.createElement("h3");h.textContent=x.name;const b=document.createElement("button");b.className="btn secondary";b.textContent=x.active===false?"Siteyi etkinleştir":"Siteyi devre dışı bırak";b.onclick=()=>updateDoc(doc(db,"sites",d.id),{active:x.active===false});card.append(h,b);root.append(card)});},err=>{root.textContent="Site listesi yüklenemedi: "+err.message;}));}
 function watchAdminChats(){const root=$("allChats");const q=query(collection(db,"chats"),orderBy("updatedAt","desc"));stops.push(onSnapshot(q,s=>{root.innerHTML=s.empty?'<p class="muted">Henüz canlı sohbet yok.</p>':"";s.forEach(d=>{const c=d.data(),b=document.createElement("button");b.className="ticket";b.style.width="100%";b.style.textAlign="left";const h=document.createElement("h3");h.textContent=c.email||"Kullanıcı";const p=document.createElement("p");p.textContent=(c.siteId||"")+" · "+d.id.slice(0,8);b.append(h,p);b.onclick=()=>{selectedAdminChatId=d.id;watchAdminMessages(d.id)};root.append(b)});},err=>{root.textContent="Canlı sohbetler yüklenemedi: "+err.message;}));}
