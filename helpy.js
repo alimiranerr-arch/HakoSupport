@@ -169,7 +169,7 @@ function buildWidget() {
   const settingsButton = document.getElementById("helpySettingsBtn");
   const settingsMenu = document.getElementById("helpySettings");
   const applyTheme = (theme) => {
-    const allowed = ["light", "dark", "monochrome"];
+    const allowed = ["light", "dark"];
     const selected = allowed.includes(theme) ? theme : "light";
     panel.dataset.theme = selected;
     try { localStorage.setItem("helpy-theme", selected); } catch {}
