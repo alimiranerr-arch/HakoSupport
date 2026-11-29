@@ -298,6 +298,16 @@ exports.askHelpy = onCall(
       { code: "ORVEX-0003", title: "Form doğrulaması başarısız", description: "Form alanları veya koşullu kurallar geçerli değil.", solution: "Zorunlu alanları ve koşul hedeflerini kontrol et." },
       { code: "ORVEX-0004", title: "Form dışa aktarılamadı", description: "JSON veya yazdırılabilir çıktı üretilemedi.", solution: "Form tanımlarını kontrol edip yeniden dene." },
       { code: "ORVEX-0005", title: "Dosya ekleme başarısız", description: "Dosya türü veya boyutu izin verilen sınırları aşıyor.", solution: "İzin verilen dosya türü ve boyutunu kontrol et." },
+
+      { code: "HAKO-3003", title: "H.E.L.P.Y günlük mesaj kotası doldu", description: "Günlük 50 mesaj ve ek mesaj hakları tükendi.", solution: "Yeni günün başlamasını bekle veya Kota İste bölümünden ek hak talep et." },
+      { code: "HAKO-3004", title: "H.E.L.P.Y isteği geçersiz", description: "Mesaj içeriği veya istek biçimi sunucu doğrulamasından geçmedi.", solution: "Boş olmayan, kısa ve geçerli bir mesaj gönder." },
+      { code: "HAKO-3005", title: "H.E.L.P.Y hizmeti geçici olarak kullanılamıyor", description: "Yapay zekâ sağlayıcısı veya sunucu isteği tamamlayamadı.", solution: "Biraz bekleyip tekrar dene; devam ederse destek talebi oluştur." },
+      { code: "HAKO-3006", title: "H.E.L.P.Y erişimi onay bekliyor", description: "E-posta doğrulaması veya yönetici onayı tamamlanmamış.", solution: "E-postanı doğrula ve hesap başvurunun yönetici tarafından onaylanmasını bekle." },
+      { code: "AQUA-0501", title: "Coin transferi tamamlanamadı", description: "Alıcı, miktar, bakiye veya transfer sınırı doğrulaması başarısız.", solution: "Alıcıyı ve miktarı kontrol et; yeterli bakiye ve saatlik sınır bulunduğundan emin ol." },
+      { code: "AQUA-0502", title: "Yetersiz coin bakiyesi", description: "Gönderenin coin bakiyesi istenen miktarı karşılamıyor.", solution: "Transfer miktarını mevcut bakiyene göre azalt." },
+      { code: "AQUA-0503", title: "Alıcı oyuncu bulunamadı", description: "Alıcı profili bulunamadı veya çevrim içi profili kapalı.", solution: "Oyuncu kimliğini ve alıcının profil görünürlüğünü kontrol et." },
+      { code: "AQUA-0601", title: "Hata raporu gönderilemedi", description: "Rapor alanları geçersiz veya saatlik rapor sınırına ulaşıldı.", solution: "Kod, başlık ve analiz açıklamasını kontrol et; saatlik 10 rapor sınırını aşma." },
+      { code: "AQUA-0602", title: "Hata raporu yayınlanamadı", description: "Yönetici onayı, rapor durumu veya ana site ödül doğrulaması başarısız.", solution: "Raporun durumunu yönetici incelemesiyle kontrol et." },
     ];
     const codeSnap = await db.collection("errorCodes").where("active", "==", true).limit(60).get();
     const storedKnowledge = codeSnap.docs.map((d) => {
