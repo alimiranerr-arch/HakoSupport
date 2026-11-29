@@ -7,10 +7,11 @@ import { firebaseConfig } from "./firebase-config.js";
 const $ = id => document.getElementById(id);
 
 const supportParams=new URLSearchParams(location.search);
-if(supportParams.get("source")==="octopus-aquaworld"){
+if(["octopus-aquaworld","orvex"].includes(supportParams.get("source"))){
+  const source=supportParams.get("source");
   const code=supportParams.get("code")||"";
-  const title=supportParams.get("title")||"OCTOPUS AquaWorld hata bildirimi";
-  const description=supportParams.get("description")||"AquaWorld üzerinden destek sayfasına yönlendirildim.";
+  const title=supportParams.get("title")||(source==="orvex"?"ORVEX hata bildirimi":"OCTOPUS AquaWorld hata bildirimi");
+  const description=supportParams.get("description")||(source==="orvex"?"ORVEX form oluşturucusunda yaşadığım sorun.":"AquaWorld üzerinden destek sayfasına yönlendirildim.");
   if($("bugTitle"))$("bugTitle").value=title.slice(0,120);
   if($("bugErrorCode"))$("bugErrorCode").value=code.slice(0,40);
   if($("bugDescription"))$("bugDescription").value=description.slice(0,4000);
