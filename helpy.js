@@ -172,7 +172,7 @@ function buildWidget() {
   launcher.addEventListener("click", () => {
     panel.hidden = false; launcher.hidden = true; setMood("happy");
     if (!document.getElementById("helpyMessages").children.length) {
-      addMessage("assistant", guestMode ? "Merhaba! Ben Helpy. Şu anda giriş yapmadan geçici demo olarak kullanılabiliyorum. HakoSupport ve Matematik Macerası ile ilgili teknik sorularını sorabilirsin. 😊" : "Merhaba! Ben Helpy. Matematik Macerası ve HakoSupport ile ilgili teknik sorunlarında yardımcı olabilirim. Hata kodunu yazabilir veya yaşadığın sorunu anlatabilirsin. 😊");
+      addMessage("assistant", guestMode ? "Merhaba! Ben Helpy. Şu anda giriş yapmadan geçici demo olarak kullanılabiliyorum. HakoSupport ile ilgili teknik sorularını sorabilirsin. 😊" : "Merhaba! Ben Helpy. HakoSupport ile ilgili teknik sorunlarında yardımcı olabilirim. Hata kodunu yazabilir veya yaşadığın sorunu anlatabilirsin. 😊");
     }
     document.getElementById("helpyInput").focus();
   });
@@ -245,7 +245,7 @@ function buildWidget() {
       input.value = "";
       addMessage("user", text);
       history.push({ role: "user", content: text });
-      const greeting = "Merhaba! 😊 HakoSupport veya Matematik Macerası ile ilgili hangi teknik konuda yardımcı olayım?";
+      const greeting = "Merhaba! 😊 HakoSupport ile ilgili hangi teknik konuda yardımcı olayım?";
       history.push({ role: "assistant", content: greeting });
       addMessage("assistant", greeting);
       setMood("happy");
@@ -372,7 +372,7 @@ onAuthStateChanged(auth, async (user) => {
   }
   guestMode = false;
   guestRemaining = null;
-  document.getElementById("helpySubtitle").textContent = "Matematik Macerası teknik destek";
+  document.getElementById("helpySubtitle").textContent = "HakoSupport teknik destek";
   try {
     const admin = (user.email || "").toLowerCase() === OWNER_EMAIL && user.emailVerified;
     const snap = admin ? null : await getDoc(doc(db, "users", user.uid));
