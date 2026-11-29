@@ -164,6 +164,20 @@ function buildWidget() {
     const input = document.getElementById("helpyInput");
     const text = input.value.trim();
     if (!text || busy || !ready) return;
+
+    // Basit selamlaşmaları yapay zekâ servisine göndermeden karşıla.
+    if (/^(merhaba|selam|selamlar|iyi günler|günaydın|iyi akşamlar|iyi geceler|sa|as)$/i.test(text.replace(/[!.?]+$/g, "").trim())) {
+      input.value = "";
+      addMessage("user", text);
+      history.push({ role: "user", content: text });
+      const greeting = "Merhaba! 😊 HakoSupport veya Matematik Macerası ile ilgili hangi teknik konuda yardımcı olayım?";
+      history.push({ role: "assistant", content: greeting });
+      addMessage("assistant", greeting);
+      setMood("happy");
+      document.getElementById("helpyStatus").textContent = "Teknik destek için hazırım.";
+      return;
+    }
+
     busy = true;
     document.getElementById("helpySend").disabled = true;
     input.value = "";
@@ -188,8 +202,12 @@ function buildWidget() {
         await refreshQuota();
       }
     } catch (error) {
-      const message = error?.message || "Helpy şu anda yanıt veremiyor.";
-      addMessage("assistant", message + " İstersen destek talebi oluşturabilirsin.");
+      const rawMessage = error?.message || "Helpy şu anda yanıt veremiyor.";
+      const isInternal = error?.code === "functions/internal" || String(rawMessage).toLowerCase() === "internal";
+      const message = isInternal
+        ? "Helpy sunucusunda beklenmeyen bir hata oluştu. Biraz sonra tekrar deneyebilirsin."
+        : rawMessage;
+      addMessage("assistant", message + (isInternal ? "" : " İstersen destek talebi oluşturabilirsin."));
       setMood("confused");
       document.getElementById("helpyStatus").textContent = error?.code === "functions/resource-exhausted" ? "Günlük kota doldu" : "Bağlantı sorunu";
       if (guestMode && (error?.code === "functions/resource-exhausted" || error?.code === "resource-exhausted") && message.includes("Misafir demo mesaj sınırına")) {
