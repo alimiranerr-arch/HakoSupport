@@ -275,6 +275,7 @@ exports.askHelpy = onCall(
       { code: "AQUA-0401", title: "Beklenmeyen AquaWorld hatası", description: "Tanımlanmamış istemci hatası.", solution: "Teknik ayrıntı, hata yığını ve oluşma zamanı incelenmeli." },
 
       { code: "0101", title: "Oturum doğrulanamadı", description: "Kullanıcının giriş oturumu veya kimlik doğrulaması tamamlanamadı.", solution: "Google ile yeniden giriş yap, e-posta doğrulamasını kontrol et ve sayfayı yenile." },
+      { code: "0104", title: "Şüpheli bot davranışı / güvenlik incelemesi", description: "Mevcut güvenlik yönergesinde bu kod güvenlik ekibine yönlendirme gerektiren durum olarak anılıyor; daha ayrıntılı tanım kaynakta bulunmuyor.", solution: "Güvenlik ekibine bildir; otomatik engelleme kararı verme." },
       { code: "0102", title: "Yönetici tarafından kısıtlandı", description: "İstenen özellik veya erişim yönetici tarafından kısıtlanmış.", solution: "Bu kısıtlamayı yalnızca yetkili yönetici değiştirebilir; kullanıcı kendi başına aşmaya çalışmamalı." },
       { code: "0108", title: "Profil eşitlemesi gecikti veya başarısız", description: "Oturum açıldı ancak kullanıcı profili sunucuyla eşitlenemedi.", solution: "Bağlantıyı kontrol et, sayfayı yenile ve yeniden giriş yap. Sürerse Firebase hata koduyla destek bildirimi oluştur." },
       { code: "0110", title: "Destek bağlantısı kurulamadı", description: "HakoSupport bağlantısı veya destek aktarımı başarısız oldu.", solution: "HakoSupport bağlantısını ve hesap eşlemesini kontrol et; tekrar dene. Sürerse destek bildirimi oluştur." },
