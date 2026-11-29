@@ -1,0 +1,271 @@
+{
+  "version": 1,
+  "note": "Kodlar kaynakta gözlenen mesajlara ve mevcut işlevlere dayanır. Henüz doğrulanmamış nedenler 'olası neden' olarak işaretlenmiştir.",
+  "sites": [
+    {
+      "id": "hakosupport",
+      "name": "HakoSupport",
+      "prefix": "HAKO",
+      "codes": [
+        {
+          "code": "HAKO-1001",
+          "title": "Giriş veya kayıt başarısız",
+          "message": "E-posta veya şifre hatalı ya da hesap doğrulanamadı.",
+          "causes": [
+            "auth/invalid-credential",
+            "auth/email-already-in-use",
+            "auth/invalid-email",
+            "auth/weak-password"
+          ],
+          "fix": "E-posta adresini ve şifreni kontrol et. Kayıt sırasında e-posta zaten kullanılıyorsa giriş yapmayı dene. Firebase hata kodunu destek ekibine ilet."
+        },
+        {
+          "code": "HAKO-1002",
+          "title": "Çok fazla giriş denemesi",
+          "message": "Firebase Authentication isteği geçici olarak sınırlandırdı.",
+          "causes": [
+            "auth/too-many-requests"
+          ],
+          "fix": "Bir süre beklemeden tekrar tekrar deneme. Daha sonra yeniden giriş yap."
+        },
+        {
+          "code": "HAKO-1003",
+          "title": "E-posta doğrulanmadı",
+          "message": "Destek hesabı e-posta doğrulaması tamamlanmadan uygulamaya alınmıyor.",
+          "causes": [
+            "emailVerified=false"
+          ],
+          "fix": "Doğrulama e-postasındaki bağlantıyı aç ve HakoSupport'a dön."
+        },
+        {
+          "code": "HAKO-2001",
+          "title": "Hesap kaydı okunamadı",
+          "message": "Kullanıcı belgesi Firestore'dan okunamadı.",
+          "causes": [
+            "users/{uid} onSnapshot hata callback'i"
+          ],
+          "fix": "İnternet bağlantısını kontrol et. Devam ederse yönetici Firestore Rules ve kullanıcı belgesi izinlerini incelemeli."
+        },
+        {
+          "code": "HAKO-2002",
+          "title": "Destek talepleri yüklenemedi",
+          "message": "Destek talepleri sorgusu Firestore tarafından reddedildi veya bağlantı kurulamadı.",
+          "causes": [
+            "tickets onSnapshot hata callback'i"
+          ],
+          "fix": "Sayfayı yenile. Devam ederse Firestore Rules, oturum ve sorgu izinleri incelenmeli."
+        },
+        {
+          "code": "HAKO-2003",
+          "title": "Hata kodları yüklenemedi",
+          "message": "Hata kodu kataloğu Firestore'dan okunamadı.",
+          "causes": [
+            "errorCodes onSnapshot hata callback'i"
+          ],
+          "fix": "Hesabın onaylı olduğundan emin ol. Yönetici errorCodes okuma kuralını kontrol etmeli."
+        },
+        {
+          "code": "HAKO-3001",
+          "title": "H.E.L.P.Y yanıt veremedi",
+          "message": "Yapay zekâ çağrısı, kota, sunucu veya sağlayıcı hatası nedeniyle tamamlanamadı.",
+          "causes": [
+            "Firebase Functions HttpsError",
+            "NVIDIA API/provider error"
+          ],
+          "fix": "Biraz bekleyip yeniden dene. Kota dolduysa yeni gün veya yönetici tarafından verilen ek hak gerekir. Sürerse hata ayrıntısını destek talebine ekle."
+        },
+        {
+          "code": "HAKO-3002",
+          "title": "Destek aktarımı başarısız",
+          "message": "Ana site ile HakoSupport arasındaki güvenli hesap aktarımı tamamlanamadı.",
+          "causes": [
+            "redeemMainSiteHandoff",
+            "completeMainSiteLink"
+          ],
+          "fix": "Aktarım bağlantısını yeniden başlat. Başarısız olursa HakoSupport'u doğrudan açıp ayrı destek hesabıyla giriş yap."
+        },
+        {
+          "code": "HAKO-4001",
+          "title": "Beklenmeyen istemci hatası",
+          "message": "Kaynağı henüz sınıflandırılmamış JavaScript hatası.",
+          "causes": [
+            "window error",
+            "unhandledrejection"
+          ],
+          "fix": "Sayfayı yenile; sorun tekrarlanırsa oluştuğu adımı, saati ve konsoldaki hata metnini destek ekibine ilet."
+        }
+      ]
+    },
+    {
+      "id": "matematik-macerasi",
+      "name": "Matematik Macerası",
+      "prefix": "CODE",
+      "codes": [
+        {
+          "code": "0101",
+          "title": "Oturum doğrulanamadı",
+          "message": "Kimlik doğrulama veya oturum doğrulaması tamamlanamadı.",
+          "fix": "Yeniden giriş yap, e-posta doğrulamasını kontrol et ve sayfayı yenile."
+        },
+        {
+          "code": "0102",
+          "title": "Yönetici tarafından kısıtlandı",
+          "message": "İstenen özellik veya erişim yönetici tarafından kısıtlanmış.",
+          "fix": "Yalnızca yetkili yönetici kısıtlamayı değiştirebilir."
+        },
+        {
+          "code": "0108",
+          "title": "Profil eşitlemesi başarısız",
+          "message": "Kullanıcı profili sunucuyla eşitlenemedi.",
+          "fix": "Bağlantıyı kontrol et, sayfayı yenile ve yeniden giriş yap."
+        },
+        {
+          "code": "0110",
+          "title": "Destek bağlantısı kurulamadı",
+          "message": "HakoSupport bağlantısı veya destek aktarımı başarısız.",
+          "fix": "Destek bağlantısını ve hesap eşlemesini kontrol et; gerekirse HakoSupport'u doğrudan aç."
+        },
+        {
+          "code": "0112",
+          "title": "Oyun başlatılamadı",
+          "message": "Oyun başlatılırken dahili hata oluştu.",
+          "fix": "Oturumu yenile ve profil eşitlemesinin tamamlandığını doğrula."
+        },
+        {
+          "code": "0114",
+          "title": "Arkadaşlık istekleri yüklenemedi",
+          "message": "Arkadaşlık istekleri okunamadı.",
+          "fix": "Doğrulanmış hesapla giriş yap; Firestore okuma izinleri yönetici tarafından incelenmeli."
+        },
+        {
+          "code": "0116",
+          "title": "Arkadaşlar yüklenemedi",
+          "message": "Arkadaş listesi okunamadı.",
+          "fix": "users/{uid}/friends okuma izni ve profil kaydı incelenmeli."
+        },
+        {
+          "code": "0117",
+          "title": "Sohbet yüklenemedi",
+          "message": "Sohbet listesi, mesajlar veya sohbet işlemi başarısız.",
+          "fix": "Sohbet üyeliğini, profil eşitlemesini ve chats/{chatId} izinlerini kontrol et."
+        },
+        {
+          "code": "0118",
+          "title": "Rekabet QR kodu oluşturulamadı",
+          "message": "QR kitaplığı veya QR üretimi başarısız.",
+          "fix": "QR kitaplığını kontrol et; geçici olarak altı karakterli davet kodunu kullan."
+        },
+        {
+          "code": "0120",
+          "title": "Rakip zaman aşımına uğradı",
+          "message": "Eşleştirme süresi içinde uygun rakip bulunamadı.",
+          "fix": "Yeni arama başlat ve aynı konu/zorlukta çevrim içi oyuncu olup olmadığını kontrol et."
+        }
+      ]
+    },
+    {
+      "id": "octopus-aquaworld",
+      "name": "OCTOPUS AquaWorld",
+      "prefix": "AQUA",
+      "codes": [
+        {
+          "code": "AQUA-0001",
+          "title": "AquaWorld başlatılamadı",
+          "message": "Oyun başlangıcında beklenmeyen hata.",
+          "fix": "Modül yükleme zinciri, DOM kimlikleri ve JavaScript sözdizimi incelenmeli."
+        },
+        {
+          "code": "AQUA-0002",
+          "title": "3D motoru başlatılamadı",
+          "message": "WebGL veya Three.js renderer oluşturma hatası.",
+          "fix": "Tarayıcı WebGL desteği, sürücüler ve renderer oluşturma adımları kontrol edilmeli."
+        },
+        {
+          "code": "AQUA-0101",
+          "title": "Oturum açma hatası",
+          "message": "Firebase Authentication giriş veya kayıt isteği başarısız.",
+          "fix": "Auth sağlayıcıları, e-posta/şifre ve Firebase hata kodu incelenmeli."
+        },
+        {
+          "code": "AQUA-0102",
+          "title": "Giriş gerekli",
+          "message": "Çevrim içi işlem için oturum yok.",
+          "fix": "Oyuncu hesabıyla giriş yap."
+        },
+        {
+          "code": "AQUA-0103",
+          "title": "E-posta doğrulanmamış",
+          "message": "Firebase Auth emailVerified false.",
+          "fix": "E-posta doğrulama bağlantısını kullan."
+        },
+        {
+          "code": "AQUA-0201",
+          "title": "Bulut verisine erişilemedi",
+          "message": "Firestore erişim veya bağlantı hatası.",
+          "fix": "Firestore kuralları, proje bağlantısı ve internet erişimi incelenmeli."
+        },
+        {
+          "code": "AQUA-0202",
+          "title": "Bulut kaydı başarısız",
+          "message": "Oyuncu verisi Firestore'a yazılamadı.",
+          "fix": "aquaPrivate/{uid} yazma izni, belge boyutu ve ağ bağlantısı incelenmeli."
+        },
+        {
+          "code": "AQUA-0203",
+          "title": "Bulut kaydı okunamadı",
+          "message": "Oyuncu verisi Firestore'dan yüklenemedi.",
+          "fix": "aquaPrivate/{uid} okuma izni ve kayıt şeması incelenmeli."
+        },
+        {
+          "code": "AQUA-0301",
+          "title": "Bağlantı kesildi",
+          "message": "Tarayıcı çevrim dışı veya Firebase erişilemiyor.",
+          "fix": "İnternet bağlantısını ve Firebase servis durumunu kontrol et."
+        },
+        {
+          "code": "AQUA-0401",
+          "title": "Beklenmeyen AquaWorld hatası",
+          "message": "Tanımlanmamış istemci hatası.",
+          "fix": "Hata yığını, oluşma zamanı ve tarayıcı bilgisi incelenmeli."
+        }
+      ]
+    },
+    {
+      "id": "orvex",
+      "name": "ORVEX",
+      "prefix": "ORVEX",
+      "codes": [
+        {
+          "code": "ORVEX-0001",
+          "title": "Form oluşturucu başlatılamadı",
+          "message": "Form oluşturucu istemci tarafında başlatılamadı.",
+          "fix": "Sayfayı yenile; sorun sürerse tarayıcı konsolundaki hata metnini destek ekibine ilet."
+        },
+        {
+          "code": "ORVEX-0002",
+          "title": "Taslak kaydedilemedi",
+          "message": "Form taslağı yerel depolamaya yazılamadı.",
+          "fix": "Tarayıcı depolama alanını kontrol et; özel mod veya dolu depolama alanı kaydı engelleyebilir."
+        },
+        {
+          "code": "ORVEX-0003",
+          "title": "Form doğrulaması başarısız",
+          "message": "Form alanları veya koşullu kurallar geçerli değil.",
+          "fix": "Zorunlu alanları, alan kimliklerini ve koşul hedeflerini kontrol et."
+        },
+        {
+          "code": "ORVEX-0004",
+          "title": "Form dışa aktarılamadı",
+          "message": "JSON veya yazdırılabilir çıktı üretilemedi.",
+          "fix": "Form başlığını ve alan tanımlarını kontrol edip yeniden dene."
+        },
+        {
+          "code": "ORVEX-0005",
+          "title": "Dosya ekleme başarısız",
+          "message": "Dosya türü veya boyutu izin verilen sınırları aşıyor.",
+          "fix": "İzin verilen dosya türü ve boyutunu kontrol et. Güvenli olmayan dosyaları yükleme."
+        }
+      ]
+    }
+  ]
+}
