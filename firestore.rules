@@ -104,13 +104,40 @@ service cloud.firestore {
     }
 
     // Admin-only moderation review queue. A review flag is not an automatic ban.
+
+    match /warningRecords/{warningId} {
+      allow read: if admin() || canModerate("reviewReports");
+      allow create: if admin()
+        && request.resource.data.uid is string
+        && request.resource.data.notificationId == warningId
+        && request.resource.data.message is string;
+      allow update: if admin() || (signedIn()
+        && request.auth.uid == resource.data.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["readAt"])
+        && resource.data.readAt == null
+        && request.resource.data.readAt != null);
+      allow delete: if admin();
+    }
+
+    match /moderatorAdminChat/{messageId} {
+      allow read: if admin() || canModerate("adminChat");
+      allow create: if (admin() || canModerate("adminChat"))
+        && request.resource.data.senderUid == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 2000;
+      allow update, delete: if admin();
+    }
+
+
     match /banReviewCases/{caseId} {
-      allow read, create, update, delete: if admin();
+      allow read: if admin() || canModerate("reviewReports");
+      allow create, update, delete: if admin();
     }
 
     // In-app warnings and other notices: admins send; the account owner reads and marks read.
     match /users/{uid}/notifications/{notificationId} {
-      allow read: if signedIn() && request.auth.uid == uid;
+      allow read: if signedIn() && (request.auth.uid == uid || admin());
       allow create: if admin()
         && request.resource.data.title is string
         && request.resource.data.title.size() <= 100
