@@ -73,7 +73,7 @@ function startNotifications(uid){
 }
 function showToast(title,message){
  let toast=$("communityToast");if(!toast){toast=document.createElement("div");toast.id="communityToast";toast.className="community-toast";document.body.append(toast)}
- toast.textContent=title+" · "+message;toast.hidden=false;
+ toast.textContent=title+" · "+message;toast.hidden=false;toast.onclick=()=>{toast.hidden=true};
 }
 function closeToast(){const t=$("communityToast");if(t)t.hidden=true}
 function openAdmin(){
