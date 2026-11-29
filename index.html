@@ -26,17 +26,21 @@
     <div class="hero"><div><div class="eyebrow">HAKO SUPPORT</div><h1>Merhaba</h1><p>Bir destek talebi oluştur veya ekibimizle iletişime geç.</p></div></div>
     <section class="panel"><h2>Hata / güvenlik açığı bildir</h2><p class="muted">Bulduğun hatayı HakoSupport ekibine gönder. İnceleme sonrası önem seviyesi ve altın ödülü yönetici tarafından belirlenir.</p><form id="bugReportForm"><label>Başlık<input id="bugTitle" maxlength="120" required placeholder="Bulduğun sorunu kısaca yaz"></label><label>Hata kodu (varsa)<input id="bugErrorCode" maxlength="40" placeholder="Örn. CODE:0102"></label><label>Detaylı açıklama<textarea id="bugDescription" rows="5" maxlength="4000" minlength="20" required placeholder="Sorunun nasıl oluştuğunu ve ne olduğunu anlat. Şifre veya kişisel veri ekleme."></textarea></label><button class="btn primary" type="submit">Hata bildir</button></form><p id="bugReportMessage" class="message" aria-live="polite"></p></section>
     <section class="panel"><h2>Yayınlanan hata bildirimleri</h2><p class="muted">Yönetici tarafından incelenip yayınlanan güvenli hata özetleri ve verilen ödüller.</p><div id="publishedBugReports" class="ticket-list"><p class="muted">Yayınlar yükleniyor...</p></div></section>
-    <div class="grid two">
-      <section class="panel"><h2>Yeni destek talebi</h2><form id="ticketForm">
-        <label>Konu<select id="category" required><option value="">Konu seç</option><option>Hesap ve giriş</option><option>Teknik sorun / hata</option><option>Öneri ve geri bildirim</option><option>Diğer</option></select></label>
-        <label>Başlık<input id="subject" maxlength="100" required placeholder="Sorununu kısaca anlat"></label>
-        <label>Açıklama<textarea id="description" rows="5" maxlength="4000" required placeholder="Neler olduğunu anlat..."></textarea></label>
-        <label>Görsel ekle (isteğe bağlı, PNG/JPEG/GIF/WebP · en fazla 5 MB)<input id="ticketAttachment" type="file" accept="image/png,image/jpeg,image/gif,image/webp"></label>
-        <button class="btn primary full">Talep gönder</button>
-      </form><p id="ticketMessage" class="message"></p></section>
-      <section class="panel"><h2>Canlı destek</h2><p class="muted">Bir destek konuşması başlat. Destek ekibi yanıt verdiğinde mesajlar burada görünür.</p><button id="startChatBtn" class="btn secondary full">Canlı sohbet başlat</button><div id="chatBox" class="chat hidden"><div id="chatMessages" class="chat-messages"></div><form id="chatForm" class="chat-form"><input id="chatInput" maxlength="2000" placeholder="Mesajını yaz..." required><button class="btn primary">Gönder</button></form></div><p id="chatMessage" class="message"></p></section>
-    </div>
-    <section class="panel"><div class="section-head"><h2>Destek taleplerim</h2><span class="pill">Hesabına özel</span></div><div id="myTickets" class="ticket-list"><p class="muted">Talepler yükleniyor...</p></div></section>
+    <section class="panel support-center">
+      <div class="section-head"><div><div class="eyebrow">YARDIM VE İLETİŞİM</div><h2>Destek Merkezi</h2></div><span class="pill">Tek noktadan destek</span></div>
+      <p class="muted">Yeni bir talep oluşturabilir, canlı destek ekibine ulaşabilir ve önceki taleplerinin durumunu takip edebilirsin.</p>
+      <div class="grid two">
+        <section><h3>Yeni destek talebi</h3><form id="ticketForm">
+          <label>Konu<select id="category" required><option value="">Konu seç</option><option>Hesap ve giriş</option><option>Teknik sorun / hata</option><option>Öneri ve geri bildirim</option><option>Diğer</option></select></label>
+          <label>Başlık<input id="subject" maxlength="100" required placeholder="Sorununu kısaca anlat"></label>
+          <label>Açıklama<textarea id="description" rows="5" maxlength="4000" required placeholder="Neler olduğunu anlat..."></textarea></label>
+          <label>Görsel ekle (isteğe bağlı, PNG/JPEG/GIF/WebP · en fazla 5 MB)<input id="ticketAttachment" type="file" accept="image/png,image/jpeg,image/gif,image/webp"></label>
+          <button class="btn primary full">Talep gönder</button>
+        </form><p id="ticketMessage" class="message"></p></section>
+        <section><h3>Canlı destek</h3><p class="muted">Bir destek konuşması başlat. Destek ekibi yanıt verdiğinde mesajlar burada görünür.</p><button id="startChatBtn" class="btn secondary full">Canlı sohbet başlat</button><div id="chatBox" class="chat hidden"><div id="chatMessages" class="chat-messages"></div><form id="chatForm" class="chat-form"><input id="chatInput" maxlength="2000" placeholder="Mesajını yaz..." required><button class="btn primary">Gönder</button></form></div><p id="chatMessage" class="message"></p></section>
+      </div>
+      <div class="support-history"><div class="section-head"><h3>Destek taleplerim</h3><span class="pill">Hesabına özel</span></div><div id="myTickets" class="ticket-list"><p class="muted">Talepler yükleniyor...</p></div></div>
+    </section>
     <section id="adminPanel" class="panel hidden"><div class="section-head"><h2>Yönetici paneli</h2><span class="pill admin-pill">ADMIN</span></div><p class="muted">Gelen tüm destek talepleri.</p><div id="allTickets" class="ticket-list"></div>
       <h2 style="margin-top:28px">Hata bildirimi inceleme ve ödüller</h2><p class="muted">Her bildirimi 1 ciddi açık, 2 normal açık veya 3 risksiz açık olarak sınıflandır. Altın miktarını belirleyip güvenli özetle yayınla.</p><div id="adminBugReports" class="ticket-list"></div>\n      <h2 style="margin-top:28px">Kullanıcı başvuruları</h2><div id="pendingUsers" class="ticket-list"></div>
       <h2 style="margin-top:28px">H.E.L.P.Y kullanıcı kotaları</h2><p class="muted">Onaylı kullanıcıların günlük ve ek mesaj hakları canlı olarak görüntülenir.</p><div id="helpyQuotaUsers" class="ticket-list"><p class="muted">Kullanıcı kotaları yükleniyor...</p></div>
