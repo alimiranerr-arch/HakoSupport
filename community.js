@@ -7,6 +7,8 @@ const OWNER="alimiranerr@gmail.com";
 const RANKS=["Kullanıcı","Yeni Üye","Aktif Üye","Katılımcı","Keşifçi","Gezgin","Araştırmacı","Üretici","İçerik Üreticisi","Fikir Öncüsü","Topluluk Destekçisi","Yardımsever","Rehber","Deneyimli Üye","Kıdemli Üye","Usta Üye","Uzman","Mentor","Elçi","Öncü","Yıldız Üye","Seçkin Üye","Onur Üyesi","Efsane Üye","Kurucu Dostu","Beta Kullanıcısı","Erken Destekçi","Test Uzmanı","Hata Avcısı","Fikir Mimarı","Tasarımcı","Geliştirici","Kod Ustası","Topluluk Mimarı","Kıdemli Rehber","Baş Rehber","Moderatör Adayı","Moderatör","Kıdemli Moderatör","Baş Moderatör","Topluluk Yöneticisi","Yönetici","Baş Yönetici","Elit Üye","Onursal Üye","Efsane","Öncü Ruh","İkon","ORVEX Öncüsü","ORVEX Efsanesi"];
 const AVATARS=["025a9fe9e7b4a0f6c9112a5f4d49d633.jpg","040aa989424879495621dc01f937c492.jpg","060a4bdd5ce0a256673ad1047f73075d.jpg","0db658c9ec53463aeefc316df4977a1a.jpg","0e5ad9c21d975f91c2876015cc44871b.jpg","0ebfc466dfbaad371adcf64352b25a48.jpg","1b39634ff5d4edfb9103c903f6c18841.jpg","1ca4d566be6609d423c32337e77c2638.jpg","1e34cb6e84a4feb6f6873af74893289a.jpg","227b9634f0add439fc3719bf916bb8a3.jpg","22aa6d8222765d2cf2def9f42441b637.jpg","23afc7a1b943845eb512ffcaeb3f8e75.jpg","2a36e5f21358afb28c0aed49506a5ac6.jpg","2ae2a76dc88a4447e134003d79123382.jpg","31ef8811af624b3856a864484f7ada3c.jpg","3466387e7197dde691a58f3f530e524a.jpg","3a441da824b0a2a4c18e8471883ca206.jpg","462508f70d8b21644aa0721478894da1.jpg","48dbb5b5db1b7c872094431327abb327.jpg","5d6258ab6d29303376392b31ca5ace52.jpg","60a1993893669a445b6c83d5a1b46e2f.jpg","616cfb48ac41a896c9b1688b94fc5463.jpg","61a75028e9aadbf526b8d6fb512b94db.jpg","68a78d614e2ded0d7e58e2353d78782c.jpg","6b56dad5e2fa0aeace691f66f7a2dcfd.jpg","6ded27fbb3d24edab70bc6f76e37a5fc.jpg","741226e865d4c40c17f791c72f554293.jpg","75aafcdbe59f344461f1f707b1e3f812.jpg","76fa7efeb193435856908355ec8ae166.jpg","7fe1f1434214cbd59528f0d99781b327.jpg","810f62fb116f5a441a7334c536a79c05.jpg","85102120837e27dce74343d59ff2d6d3.jpg","858ef2977b9f5c9f26eea33560b70358.jpg","8ee377c7fe730aa8d954e2ca24e79f55.jpg","92509a794ef2f852b0b512aa69bc28ec.jpg","a0727f73982fe748cd49651090d3849f.jpg","a5d9434de7f41dc00f6adeaf2ef50586.jpg","ab2e12d2d6a6719836c83873997aaeac.jpg","b335ecd186e7a7e8913c41418ce9c9c0.jpg","b3866cfdc85d801f3327581b9c6263cf.jpg","b3e536198577745ff60e75332dd4c03c.jpg","b6e582949b991b8687309ff5b9a288d7.jpg","b95b6b00f1d2cdbe6377b25718807ca5.jpg","bd6494923ce87c1dea50176ffbbc1675.jpg","c72ac4a57f5267b8a88d74f2563f228b.jpg","d582fbddf4375b90179abab9de6db511.jpg","d6fc4b14181a20fc182df4340bb89689.jpg","db9500b773fd6c393ba6133fe1c841be.jpg","e2b9680ebaab3833fb4abdd7a3eb7728.jpg","e5a11b3255ea34a30f54060efb3a4c16.jpg","e74aabe85338995ae5476b4a5dc3af89.jpg","ee2ffefaeaef39ced8a00beb90f88d7e.jpg","ee4db985d9e80e86cdb968959741b065.jpg","f34b0b2b039055ea6596c159bf0adc78.jpg","f6968c7d591cd171be1df29b151c0763.jpg","fd36d0885fa24cb9b027c41e8717408b.jpg"];
 const AVATAR_BASE="https://raw.githubusercontent.com/alimiranerr-arch/MalzemeSevkiyatDeposuHAKO/main/kullan%C4%B1c%C4%B1lar%20i%C3%A7in%20profiller/";
+const GENERIC_AVATAR="https://raw.githubusercontent.com/alimiranerr-arch/MalzemeSevkiyatDeposuHAKO/main/e6807b2cccdca8743231481b3d6f28ff.jpg";
+const canReview=()=>isAdmin||(userRecord?.isModerator===true&&userRecord?.moderatorPermissions?.reviewReports===true);
 let current=null,userRecord=null,profile=null,isAdmin=false,noticeStop=null,noticeCache=new Set(),profileModal=null,adminModal=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -29,14 +31,15 @@ function ensureShell(){
  document.addEventListener("click",e=>{if(!wrap.contains(e.target))$("communityPanel").hidden=true});
 }
 function defaultAvatar(uid){let hash=0;for(const c of uid)hash=(hash*31+c.charCodeAt(0))>>>0;return AVATARS[hash%AVATARS.length]}
-async function ensureProfile(u){
+async async function ensureProfile(u){
  const ref=doc(db,"publicProfiles",u.uid),snap=await getDoc(ref);
  if(!snap.exists()){
-  const avatar=defaultAvatar(u.uid);
-  await setDoc(ref,{uid:u.uid,displayName:u.displayName||u.email?.split("@")[0]||"ORVEX üyesi",description:"",title:"",rank:"Kullanıcı",avatarUrl:avatarUrl(avatar),avatarData:"",avatarFingerprint:"asset:"+avatar,isModerator:false,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+  const avatar=GENERIC_AVATAR;
+  await setDoc(ref,{uid:u.uid,displayName:u.displayName||u.email?.split("@")[0]||"ORVEX üyesi",description:"",title:"",rank:"Kullanıcı",avatarUrl:avatar,avatarData:"",avatarFingerprint:"asset:generic",isModerator:false,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
   const created=await getDoc(ref);profile=created.data();
  }else profile=snap.data();
  if(profile.rank==null)profile.rank="Kullanıcı";
+ if(userRecord?.isModerator!==true&&profile.avatarData===""){profile.avatarUrl=GENERIC_AVATAR;profile.avatarFingerprint="asset:generic";await updateDoc(ref,{avatarUrl:GENERIC_AVATAR,avatarFingerprint:"asset:generic",updatedAt:serverTimestamp()}).catch(()=>{});}
 }
 function renderSummary(){
  const root=$("communitySummary");if(!root||!profile)return;
@@ -53,9 +56,9 @@ function openProfileEditor(){
  profileModal=document.createElement("div");profileModal.className="community-modal";profileModal.innerHTML='<section class="community-dialog"><button id="communityProfileClose" type="button" style="float:right">✕</button><span class="eyebrow">DİJİTAL KİMLİĞİN</span><h2>Profilini düzenle</h2><label>Görünen ad<input id="communityDisplayName" maxlength="40"></label><label>Profil açıklaması<textarea id="communityDescription" maxlength="240"></textarea></label><label>Profil fotoğrafı yükle (JPG/PNG/WebP, en fazla 5 MB)<input id="communityAvatarFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="community-muted">İstersen aşağıdaki hazır profil görsellerinden birini seçebilirsin.</p><div id="communityAvatarGrid" class="community-avatar-grid"></div><p id="communityProfileMsg" class="community-muted"></p><button id="communityProfileSave" class="community-action">Profili kaydet</button></section>';
  document.body.append(profileModal);
  $("communityDisplayName").value=profile.displayName||displayName();$("communityDescription").value=profile.description||"";
- let selected=AVATARS.find(n=>profile.avatarUrl===avatarUrl(n))||defaultAvatar(current.uid),uploadedData=profile.avatarData||"";
+ let selected=AVATARS.find(n=>profile.avatarUrl===avatarUrl(n))||AVATARS[0],uploadedData=profile.avatarData||"";
  const grid=$("communityAvatarGrid");
- AVATARS.forEach(name=>{const b=document.createElement("button");b.type="button";b.className="community-avatar-option"+(name===selected&&!uploadedData?" selected":"");const img=document.createElement("img");img.src=avatarUrl(name);img.alt="Hazır profil görseli";b.append(img);b.onclick=()=>{selected=name;uploadedData="";grid.querySelectorAll("button").forEach(x=>x.classList.remove("selected"));b.classList.add("selected")};grid.append(b)});
+ if(!userRecord?.isModerator){grid.hidden=true;grid.innerHTML="<p class=\"community-muted\">Bu özel görsel galerisi yalnızca moderatör hesaplarına açıktır.</p>";} else AVATARS.forEach(name=>{const b=document.createElement("button");b.type="button";b.className="community-avatar-option"+(name===selected&&!uploadedData?" selected":"");const img=document.createElement("img");img.src=avatarUrl(name);img.alt="Hazır profil görseli";b.append(img);b.onclick=()=>{selected=name;uploadedData="";grid.querySelectorAll("button").forEach(x=>x.classList.remove("selected"));b.classList.add("selected")};grid.append(b)});
  $("communityAvatarFile").onchange=async e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>5*1024*1024||!["image/png","image/jpeg","image/webp"].includes(file.type)){$("communityProfileMsg").textContent="JPG, PNG veya WebP ve en fazla 5 MB dosya seç.";return}try{const image=new Image();const objectUrl=URL.createObjectURL(file);image.src=objectUrl;await image.decode();const canvas=document.createElement("canvas"),scale=Math.min(1,512/Math.max(image.width,image.height));canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);uploadedData=canvas.toDataURL("image/jpeg",.78);URL.revokeObjectURL(objectUrl);if(uploadedData.length>240000)throw Error("Fotoğraf sıkıştırıldıktan sonra bile çok büyük. Daha küçük bir görsel seç.");grid.querySelectorAll("button").forEach(x=>x.classList.remove("selected"));$("communityProfileMsg").textContent="Fotoğraf hazır. Kaydedince profilinde görünecek."}catch(err){$("communityProfileMsg").textContent="Fotoğraf hazırlanamadı: "+err.message}};
  $("communityProfileClose").onclick=()=>profileModal.remove();
  $("communityProfileSave").onclick=async()=>{const btn=$("communityProfileSave"),name=$("communityDisplayName").value.trim(),description=$("communityDescription").value.trim();if(name.length<2){$("communityProfileMsg").textContent="Görünen ad en az 2 karakter olmalı.";return}btn.disabled=true;try{let avatarFingerprint=uploadedData?await fingerprint(uploadedData):"asset:"+selected;await updateDoc(doc(db,"publicProfiles",current.uid),{displayName:name,description,avatarUrl:uploadedData?"":avatarUrl(selected),avatarData:uploadedData,avatarFingerprint,updatedAt:serverTimestamp()});profile=(await getDoc(doc(db,"publicProfiles",current.uid))).data();renderSummary();$("communityProfileMsg").textContent="Profilin kaydedildi." ;profileModal.remove()}catch(err){$("communityProfileMsg").textContent="Kaydedilemedi: "+err.message}finally{btn.disabled=false}};
@@ -65,7 +68,7 @@ function startNotifications(uid){
  const q=query(collection(db,"users",uid,"notifications"),orderBy("createdAt","desc"),limit(20));
  noticeStop=onSnapshot(q,snap=>{
   const root=$("communityNotices");if(!root)return;root.replaceChildren();let unread=0;
-  snap.forEach(d=>{const x=d.data();if(!x.read)unread++;const item=document.createElement("article");item.className="community-notice"+(!x.read?" unread":"");const title=document.createElement("strong");title.textContent=x.title||"ORVEX bildirimi";const msg=document.createElement("p");msg.textContent=x.message||"";const meta=document.createElement("small");meta.className="community-muted";meta.textContent=x.createdAt?.toDate?.().toLocaleString("tr-TR")||"Yeni";item.append(title,msg,meta);if(!x.read){item.style.cursor="pointer";item.onclick=()=>updateDoc(doc(db,"users",uid,"notifications",d.id),{read:true,readAt:serverTimestamp()}).catch(e=>console.warn(e));}root.append(item)});
+  snap.forEach(d=>{const x=d.data();if(!x.read)unread++;const item=document.createElement("article");item.className="community-notice"+(!x.read?" unread":"");const title=document.createElement("strong");title.textContent=x.title||"ORVEX bildirimi";const msg=document.createElement("p");msg.textContent=x.message||"";const meta=document.createElement("small");meta.className="community-muted";meta.textContent=x.createdAt?.toDate?.().toLocaleString("tr-TR")||"Yeni";item.append(title,msg,meta);if(!x.read){item.style.cursor="pointer";item.onclick=async()=>{try{const readAt=serverTimestamp();await updateDoc(doc(db,"users",uid,"notifications",d.id),{read:true,readAt});if(x.type==="warning")await updateDoc(doc(db,"warningRecords",d.id),{readAt});}catch(e){console.warn(e)}};}root.append(item)});
   if(!snap.size)root.innerHTML='<p class="community-muted">Henüz bildirimin yok.</p>';
   $("communityUnread").hidden=unread===0;$("communityUnread").textContent=String(unread);
   const latest=snap.docs.find(d=>!d.data().read);if(latest&&!noticeCache.has(latest.id)){noticeCache.add(latest.id);const x=latest.data();showToast(x.title||"Yeni bildirim",x.message||"Hesabına yeni bildirim geldi.");}
@@ -77,11 +80,11 @@ function showToast(title,message){
 }
 function closeToast(){const t=$("communityToast");if(t)t.hidden=true}
 function openAdmin(){
- if(!isAdmin)return;
+ if(!canReview())return;
  if(adminModal){adminModal.remove();adminModal=null}
- adminModal=document.createElement("div");adminModal.className="community-modal";adminModal.innerHTML='<section class="community-dialog"><button id="communityAdminClose" type="button" style="float:right">✕</button><span class="eyebrow">ORVEX COMMUNITY CONTROL</span><h2>Topluluk yönetimi</h2><div class="community-grid"><div><h3>Üyeler ve rütbeler</h3><div id="communityAdminUsers">Yükleniyor…</div></div><div><h3>Ban şüphelileri / inceleme kuyruğu</h3><p class="community-muted">Fotoğraf benzerliği yalnızca inceleme işaretidir; otomatik ban uygulanmaz.</p><div id="communityBanCases">Yükleniyor…</div></div></div></section>';
+ adminModal=document.createElement("div");adminModal.className="community-modal";adminModal.innerHTML='<section class="community-dialog"><button id="communityAdminClose" type="button" style="float:right">✕</button><span class="eyebrow">ORVEX COMMUNITY CONTROL</span><h2>Topluluk yönetimi</h2><div id="communityMembersSection" class="community-grid"><div><h3>Üyeler ve rütbeler</h3><div id="communityAdminUsers">Yükleniyor…</div></div></div><h3>Ban şüphelileri / inceleme kuyruğu</h3><div class="community-grid"><div><p class="community-muted">Fotoğraf benzerliği yalnızca inceleme işaretidir; otomatik ban uygulanmaz.</p><div id="communityBanCases">Yükleniyor…</div></div><div><h3>Yönetici – moderatör özel sohbeti</h3><p class="community-muted">Yalnızca yönetici ve admin tarafından özel sohbet izni verilen moderatörler erişebilir.</p><div id="communityAdminChat" class="community-notice">Yükleniyor…</div><form id="communityAdminChatForm"><textarea id="communityAdminChatInput" maxlength="2000" placeholder="Yöneticiye / moderatör ekibine mesaj yaz…" required></textarea><button class="community-action">Mesajı gönder</button></form></div></div></section>';
  document.body.append(adminModal);$("communityAdminClose").onclick=()=>adminModal.remove();
- loadAdminUsers();watchBanCases();syncDuplicateCases();
+ if(isAdmin){loadAdminUsers();$("communityMembersSection").hidden=false;}else $("communityMembersSection").hidden=true;watchBanCases();syncDuplicateCases();scanExpiredWarnings();startAdminChat();
 }
 async function loadAdminUsers(){
  const root=$("communityAdminUsers");root.textContent="Üyeler yükleniyor…";
@@ -106,11 +109,40 @@ function watchBanCases(){
  if(caseStop)caseStop();
  const root=$("communityBanCases");const q=query(collection(db,"banReviewCases"),orderBy("createdAt","desc"),limit(100));
  caseStop=onSnapshot(q,snap=>{root.replaceChildren();if(snap.empty){root.textContent="İnceleme kuyruğu boş.";return}
- snap.forEach(d=>{const x=d.data(),card=document.createElement("article");card.className="community-case";const h=document.createElement("strong");h.textContent=(x.displayName||x.email||x.uid)+" · "+(x.status||"open");const p=document.createElement("p");p.textContent=(x.reason||"İnceleme gerekçesi belirtilmemiş.")+(x.source==="duplicate-avatar"?"\nAynı profil görseli başka hesapta da kullanılıyor.":"");const warnText=document.createElement("textarea");warnText.placeholder="Kullanıcıya gönderilecek uyarı mesajı";warnText.value="Topluluk kurallarına uygun davranman konusunda dikkatini çekmek istiyoruz. Hesabınla ilgili bir durum incelendi. Tekrarı halinde erişim kısıtlaması uygulanabilir.";const row=document.createElement("div");row.className="community-grid";const warn=document.createElement("button");warn.className="community-action community-warn";warn.textContent="⚠ UYARI GÖNDER";warn.onclick=async()=>{const message=warnText.value.trim();if(!message){alert("Uyarı mesajını yaz.");return}warn.disabled=true;try{await addDoc(collection(db,"users",x.uid,"notifications"),{title:"Topluluk uyarısı",message,type:"warning",read:false,createdAt:serverTimestamp(),senderUid:current.uid,caseId:d.id});await updateDoc(doc(db,"banReviewCases",d.id),{warningSentAt:serverTimestamp(),warningSentBy:current.uid});alert("Uyarı kullanıcının bildirim merkezine gönderildi.")}catch(e){alert("Uyarı gönderilemedi: "+e.message)}finally{warn.disabled=false}};
+ snap.forEach(d=>{const x=d.data(),card=document.createElement("article");card.className="community-case";const h=document.createElement("strong");h.textContent=(x.displayName||x.email||x.uid)+" · "+(x.status||"open")+(x.warningSentAt?" · BU ŞAHIS UYARILDI":"");const p=document.createElement("p");p.textContent=(x.reason||"İnceleme gerekçesi belirtilmemiş.")+(x.source==="duplicate-avatar"?"\nAynı profil görseli başka hesapta da kullanılıyor.":"");const warnText=document.createElement("textarea");warnText.placeholder="Kullanıcıya gönderilecek uyarı mesajı";warnText.value="Topluluk kurallarına uygun davranman konusunda dikkatini çekmek istiyoruz. Hesabınla ilgili bir durum incelendi. Tekrarı halinde erişim kısıtlaması uygulanabilir.";const row=document.createElement("div");row.className="community-grid";const warn=document.createElement("button");warn.className="community-action community-warn";warn.textContent="⚠ UYARI GÖNDER";warn.onclick=async()=>{const message=warnText.value.trim();if(!message){alert("Uyarı mesajını yaz.");return}warn.disabled=true;try{const notice=await addDoc(collection(db,"users",x.uid,"notifications"),{title:"Topluluk uyarısı",message,type:"warning",read:false,createdAt:serverTimestamp(),senderUid:current.uid,caseId:d.id});await setDoc(doc(db,"warningRecords",notice.id),{uid:x.uid,notificationId:notice.id,caseId:d.id,title:"Topluluk uyarısı",message,readAt:null,createdAt:serverTimestamp(),createdBy:current.uid,escalatedAt:null});await updateDoc(doc(db,"banReviewCases",d.id),{warningSentAt:serverTimestamp(),warningSentBy:current.uid,warningStatus:"sent"});alert("Uyarı kullanıcının bildirim merkezine gönderildi.")}catch(e){alert("Uyarı gönderilemedi: "+e.message)}finally{warn.disabled=false}};
    const close=document.createElement("button");close.className="community-action secondary";close.textContent="İncelemeyi kapat";close.onclick=async()=>{if(!confirm("Bu inceleme kapatılsın mı?"))return;try{await updateDoc(doc(db,"banReviewCases",d.id),{status:"closed",closedAt:serverTimestamp(),closedBy:current.uid})}catch(e){alert("Kapatılamadı: "+e.message)}};
    row.append(warn,close);card.append(h,p,warnText,row);root.append(card)});
  },err=>{root.textContent="İnceleme kuyruğu yüklenemedi: "+err.message});
 }
+
+async function scanExpiredWarnings(){
+ if(!canReview())return;
+ try{
+  const snap=await getDocs(query(collection(db,"warningRecords"),limit(500)));
+  const now=Date.now(),week=7*24*60*60*1000;
+  for(const s of snap.docs){
+   const w=s.data(),readAt=w.readAt?.toDate?.();
+   if(!readAt||w.escalatedAt||now-readAt.getTime()<week)continue;
+   const caseRef=doc(db,"banReviewCases","warning_"+s.id);
+   const existing=await getDoc(caseRef);
+   if(!existing.exists())await setDoc(caseRef,{uid:w.uid,displayName:w.displayName||"",reason:"Kullanıcıya gönderilen uyarı okunmuş ancak okunduğu tarihten itibaren 7 gün geçmesine rağmen değerlendirme süreci tamamlanmamış. Otomatik ban uygulanmadı; inceleme gerekli.",source:"warning-expired",warningSent:true,warningReadAt:w.readAt,status:"open",createdAt:serverTimestamp(),createdBy:w.createdBy});
+   await updateDoc(doc(db,"warningRecords",s.id),{escalatedAt:serverTimestamp()});
+  }
+ }catch(e){console.warn("Okunmuş uyarıların 7 günlük kontrolü yapılamadı:",e)}
+}
+let adminChatStop=null;
+function startAdminChat(){
+ if(!canReview())return;
+ const root=$("communityAdminChat");if(!root)return;
+ if(adminChatStop)adminChatStop();
+ adminChatStop=onSnapshot(query(collection(db,"moderatorAdminChat"),orderBy("createdAt","desc"),limit(60)),snap=>{
+  root.replaceChildren();
+  if(snap.empty){root.textContent="Henüz mesaj yok.";return}
+  [...snap.docs].reverse().forEach(s=>{const d=s.data(),item=document.createElement("article");item.className="community-notice";const h=document.createElement("strong");h.textContent=(d.senderEmail||"Ekip üyesi")+(d.senderUid===current.uid?" · Sen":"");const p=document.createElement("p");p.textContent=d.text||"";const time=document.createElement("small");time.className="community-muted";time.textContent=d.createdAt?.toDate?.().toLocaleString("tr-TR")||"Az önce";item.append(h,p,time);root.append(item)});
+ },err=>root.textContent="Sohbet yüklenemedi: "+err.message);
+ const form=$("communityAdminChatForm");if(form&&!form.dataset.bound){form.dataset.bound="1";form.addEventListener("submit",async e=>{e.preventDefault();const input=$("communityAdminChatInput"),value=input.value.trim();if(!value)return;try{await addDoc(collection(db,"moderatorAdminChat"),{text:value,senderUid:current.uid,senderEmail:current.email||"",createdAt:serverTimestamp()});input.value=""}catch(err){alert("Mesaj gönderilemedi: "+err.message)}})}
+}
+
 async function syncDuplicateCases(){
  try{
   const [profiles,cases]=await Promise.all([getDocs(query(collection(db,"publicProfiles"),limit(500))),getDocs(query(collection(db,"banReviewCases"),where("status","==","open"),limit(500)))]);
@@ -122,10 +154,10 @@ async function syncDuplicateCases(){
 onAuthStateChanged(auth,async u=>{
  current=u;userRecord=null;profile=null;isAdmin=!!u&&(u.email||"").toLowerCase()===OWNER&&u.emailVerified===true;
  if(noticeStop){noticeStop();noticeStop=null}if(caseStop){caseStop();caseStop=null}
- if(!u){$("communityWrap")?.remove();return}
+ if(!u){$("communityWrap")?.remove();if(adminChatStop)adminChatStop();return}
  try{
   if(!isAdmin){const userSnap=await getDoc(doc(db,"users",u.uid));userRecord=userSnap.exists()?userSnap.data():null}
   if(!isApproved()){ $("communityWrap")?.remove();return}
-  await ensureProfile(u);ensureShell();renderSummary();$("communityAdminBtn").hidden=!isAdmin;startNotifications(u.uid);
+  await ensureProfile(u);ensureShell();renderSummary();$("communityAdminBtn").hidden=!canReview();$("communityAdminBtn").textContent=isAdmin?"Topluluk yönetimi":"Moderasyon incelemeleri";startNotifications(u.uid);
  }catch(e){console.error("Topluluk profili başlatılamadı:",e)}
 });
