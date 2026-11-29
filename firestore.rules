@@ -86,7 +86,8 @@ service cloud.firestore {
         && request.resource.data.avatarData is string
         && request.resource.data.avatarData.size() <= 240000
         && request.resource.data.avatarUrl is string
-        && request.resource.data.avatarUrl.size() <= 500;
+        && request.resource.data.avatarUrl.size() <= 500
+        && !request.resource.data.avatarUrl.matches("https://raw\\.githubusercontent\\.com/alimiranerr-arch/MalzemeSevkiyatDeposuHAKO/main/kullan%C4%B1c%C4%B1lar%20i%C3%A7in%20profiller/.*");
       allow update: if admin() || (signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           "displayName","description","avatarUrl","avatarData","avatarFingerprint","updatedAt"
@@ -99,7 +100,8 @@ service cloud.firestore {
         && request.resource.data.avatarData is string
         && request.resource.data.avatarData.size() <= 240000
         && request.resource.data.avatarUrl is string
-        && request.resource.data.avatarUrl.size() <= 500);
+        && request.resource.data.avatarUrl.size() <= 500
+        && !request.resource.data.avatarUrl.matches("https://raw\\.githubusercontent\\.com/alimiranerr-arch/MalzemeSevkiyatDeposuHAKO/main/kullan%C4%B1c%C4%B1lar%20i%C3%A7in%20profiller/.*"));
       allow delete: if admin();
     }
 
@@ -107,11 +109,12 @@ service cloud.firestore {
 
     match /warningRecords/{warningId} {
       allow read: if admin() || canModerate("reviewReports");
-      allow create: if admin()
+      allow create: if (admin() || canModerate("reviewReports"))
+        && request.resource.data.createdBy == request.auth.uid
         && request.resource.data.uid is string
         && request.resource.data.notificationId == warningId
         && request.resource.data.message is string;
-      allow update: if admin() || (signedIn()
+      allow update: if admin() || canModerate("reviewReports") || (signedIn()
         && request.auth.uid == resource.data.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["readAt"])
         && resource.data.readAt == null
@@ -132,13 +135,15 @@ service cloud.firestore {
 
     match /banReviewCases/{caseId} {
       allow read: if admin() || canModerate("reviewReports");
-      allow create, update, delete: if admin();
+      allow create, update: if admin() || canModerate("reviewReports");
+      allow delete: if admin();
     }
 
     // In-app warnings and other notices: admins send; the account owner reads and marks read.
     match /users/{uid}/notifications/{notificationId} {
       allow read: if signedIn() && (request.auth.uid == uid || admin());
-      allow create: if admin()
+      allow create: if (admin() || canModerate("reviewReports"))
+        && request.resource.data.senderUid == request.auth.uid
         && request.resource.data.title is string
         && request.resource.data.title.size() <= 100
         && request.resource.data.message is string
