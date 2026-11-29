@@ -93,6 +93,47 @@
             "unhandledrejection"
           ],
           "fix": "Sayfayı yenile; sorun tekrarlanırsa oluştuğu adımı, saati ve konsoldaki hata metnini destek ekibine ilet."
+        },
+        {
+          "code": "HAKO-3003",
+          "title": "H.E.L.P.Y günlük mesaj kotası doldu",
+          "message": "Günlük 50 mesaj ve varsa ek mesaj hakları tükendi.",
+          "causes": [
+            "resource-exhausted",
+            "helpyQuotas"
+          ],
+          "fix": "Yeni günün başlamasını bekle veya kota iste bölümünden ek hak talep et."
+        },
+        {
+          "code": "HAKO-3004",
+          "title": "H.E.L.P.Y isteği geçersiz",
+          "message": "Mesaj içeriği veya istek biçimi sunucu doğrulamasından geçmedi.",
+          "causes": [
+            "invalid-argument"
+          ],
+          "fix": "Boş olmayan, kısa ve geçerli bir mesaj gönder; dosya veya gizli bilgi ekleme."
+        },
+        {
+          "code": "HAKO-3005",
+          "title": "H.E.L.P.Y hizmeti geçici olarak kullanılamıyor",
+          "message": "Yapay zekâ sağlayıcısı veya sunucu isteği tamamlayamadı.",
+          "causes": [
+            "unavailable",
+            "NVIDIA API"
+          ],
+          "fix": "Biraz bekleyip tekrar dene. Devam ederse destek talebi oluştur."
+        },
+        {
+          "code": "HAKO-3006",
+          "title": "H.E.L.P.Y erişimi onay bekliyor",
+          "message": "Destek hesabı giriş yapmış olsa da e-posta doğrulaması veya yönetici onayı tamamlanmamış.",
+          "causes": [
+            "unauthenticated",
+            "permission-denied",
+            "email_verified=false",
+            "users/{uid}.status"
+          ],
+          "fix": "HakoSupport e-postanı doğrula ve hesap başvurunun yönetici tarafından onaylanmasını bekle."
         }
       ]
     },
@@ -227,6 +268,59 @@
           "title": "Beklenmeyen AquaWorld hatası",
           "message": "Tanımlanmamış istemci hatası.",
           "fix": "Hata yığını, oluşma zamanı ve tarayıcı bilgisi incelenmeli."
+        },
+        {
+          "code": "AQUA-0501",
+          "title": "Coin transferi tamamlanamadı",
+          "message": "Alıcı, miktar, bakiye veya transfer sınırı doğrulaması başarısız.",
+          "causes": [
+            "invalid-argument",
+            "not-found",
+            "failed-precondition",
+            "resource-exhausted"
+          ],
+          "fix": "Alıcıyı ve miktarı kontrol et; bakiyenin yeterli olduğundan ve saatlik sınırın aşılmadığından emin ol."
+        },
+        {
+          "code": "AQUA-0502",
+          "title": "Yetersiz coin bakiyesi",
+          "message": "Gönderenin coin bakiyesi istenen miktarı karşılamıyor.",
+          "causes": [
+            "senderCoins < amount"
+          ],
+          "fix": "Gönderebileceğin miktarı mevcut bakiyene göre azalt."
+        },
+        {
+          "code": "AQUA-0503",
+          "title": "Alıcı oyuncu bulunamadı",
+          "message": "Alıcı profili bulunamadı veya çevrim içi profili kapalı.",
+          "causes": [
+            "not-found"
+          ],
+          "fix": "Oyuncu kimliğini kontrol et; alıcının çevrim içi profilinin açık olduğundan emin ol."
+        },
+        {
+          "code": "AQUA-0601",
+          "title": "Hata raporu gönderilemedi",
+          "message": "Hata raporu alanları geçersiz veya saatlik rapor sınırına ulaşıldı.",
+          "causes": [
+            "invalid-argument",
+            "resource-exhausted"
+          ],
+          "fix": "Kod, başlık ve analiz açıklamasını kontrol et; saatlik 10 rapor sınırını aşma."
+        },
+        {
+          "code": "AQUA-0602",
+          "title": "Hata raporu yayınlanamadı",
+          "message": "Yönetici onayı, rapor durumu veya ana site ödül doğrulaması başarısız.",
+          "causes": [
+            "permission-denied",
+            "not-found",
+            "already-exists",
+            "failed-precondition",
+            "unavailable"
+          ],
+          "fix": "Bu işlem yönetici incelemesi gerektirir. Raporun durumunu kontrol et ve tekrar tekrar göndermeye çalışma."
         }
       ]
     },
