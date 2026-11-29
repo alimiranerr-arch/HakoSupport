@@ -9,7 +9,7 @@ let user=null,approved=false,topics=[],activeTopic=null,stopTopics=null,isOwner=
 function show(id){$(id).classList.remove("hidden")}function hide(id){$(id).classList.add("hidden")}
 function date(v){return v?.toDate?v.toDate().toLocaleString("tr-TR"):"Az önce"}
 function categoryIcon(name){return ""}
-function setAuthUI(){ $("loginOpen").classList.toggle("hidden",approved);$("signedIn").classList.toggle("hidden",!approved);$("logout").classList.toggle("hidden",!approved);$("signedIn").textContent=approved?(user.displayName||user.email||"Profil"):"";if(approved)ensureProfileMenu(); }
+function setAuthUI(){ $("loginOpen").classList.toggle("hidden",approved);$("signedIn").classList.toggle("hidden",!approved);$("logout").classList.toggle("hidden",!approved);$("signedIn").textContent=approved?(user.displayName||user.email||"Profil"):"";if(approved)ensureProfileMenu();else $("profileMenu")?.classList.add("hidden"); }
 function can(permission){return isOwner||moderatorPermissions?.[permission]===true}
 async function writeAudit(action,details={}){if(!user)return;await addDoc(collection(db,"auditLogs"),{action,actorUid:user.uid,actorEmail:user.email||"",details,createdAt:serverTimestamp()})}
 function ensureProfileMenu(){
@@ -37,7 +37,7 @@ async function loadProfileStats(){
   $("profileStats").innerHTML='<div><b>'+ownTopics.size+'</b><span>Açılan konu</span></div><div><b>'+ownReplies.size+'</b><span>Yazılan yanıt</span></div>';
  }catch(e){$("profileStats").textContent="İstatistikler alınamadı: "+e.message}
 }
-const permissionLabels={manageTopics:"Konuları gizleme",manageReplies:"Yanıtları gizleme",viewReports:"Raporları görüntüleme",manageAnnouncements:"Duyuruları yönetme"};
+const permissionLabels={manageTopics:"Konuları gizleme",manageReplies:"Yanıtları gizleme"};
 function openAdminPanel(){
  if(!isOwner)return;
  let modal=$("adminPanelModal");
