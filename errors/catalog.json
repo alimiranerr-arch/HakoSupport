@@ -134,6 +134,85 @@
             "users/{uid}.status"
           ],
           "fix": "HakoSupport e-postanı doğrula ve hesap başvurunun yönetici tarafından onaylanmasını bekle."
+        },
+        {
+          "code": "HAKO-3101",
+          "title": "Helpy isteği izin verilmeyen kaynaktan geldi",
+          "message": "Cloudflare Worker yalnızca HakoSupport origin'ine izin veriyor.",
+          "causes": [
+            "origin-not-allowed"
+          ],
+          "fix": "H.E.L.P.Y'yi HakoSupport içinden aç; doğrudan veya farklı bir domainden çağırma."
+        },
+        {
+          "code": "HAKO-3102",
+          "title": "Helpy adresi bulunamadı",
+          "message": "İstek Worker'ın tanımlı /ask adresine veya POST yöntemine gitmedi.",
+          "causes": [
+            "not-found"
+          ],
+          "fix": "Helpy sunucu adresinin /ask ile bittiğini ve isteğin POST olduğunu kontrol et."
+        },
+        {
+          "code": "HAKO-3103",
+          "title": "Misafir Helpy demosunun süresi doldu",
+          "message": "Misafir kullanım için ayarlanmış demo bitiş zamanı geçti; mevcut yapılandırmada 26 Kasım 2026 tarihi bulunuyor.",
+          "causes": [
+            "demo-expired",
+            "GUEST_DEMO_END_MS",
+            "DEMO_END_MS"
+          ],
+          "fix": "Misafir demo şu an kullanılamaz. HakoSupport hesabıyla giriş yaparak doğrulanmış destek akışını kullan."
+        },
+        {
+          "code": "HAKO-3104",
+          "title": "Helpy sunucusu yapılandırılmamış",
+          "message": "Cloudflare Worker KV veya NVIDIA API gizli anahtarı eksik.",
+          "causes": [
+            "worker-not-configured"
+          ],
+          "fix": "Yönetici Cloudflare Worker secret ve KV binding ayarlarını kontrol etmeli."
+        },
+        {
+          "code": "HAKO-3105",
+          "title": "Helpy isteğinin biçimi geçersiz",
+          "message": "İstek JSON veya mesaj listesi doğrulamasından geçmedi.",
+          "causes": [
+            "invalid-json",
+            "invalid-argument"
+          ],
+          "fix": "Geçerli ve boş olmayan bir destek mesajı gönder."
+        },
+        {
+          "code": "HAKO-3106",
+          "title": "Misafir kullanım sınırı kontrol edilemiyor",
+          "message": "Worker misafir kullanım kotası için IP veya KV kaydını doğrulayamadı.",
+          "causes": [
+            "rate-limit-unavailable",
+            "quota-storage-error"
+          ],
+          "fix": "Bir süre sonra yeniden dene; devam ederse yönetici KV bağlantısını incelemeli."
+        },
+        {
+          "code": "HAKO-3107",
+          "title": "Misafir mesaj sınırına ulaşıldı",
+          "message": "Misafir kullanım için hız veya toplam mesaj sınırı aşıldı.",
+          "causes": [
+            "resource-exhausted",
+            "429"
+          ],
+          "fix": "Biraz bekle veya HakoSupport hesabınla giriş yap."
+        },
+        {
+          "code": "HAKO-3108",
+          "title": "Helpy yapay zekâ sağlayıcısı yanıt vermedi",
+          "message": "NVIDIA/üst servis hata verdi veya boş yanıt döndürdü.",
+          "causes": [
+            "provider-error",
+            "empty-response",
+            "upstream-error"
+          ],
+          "fix": "Biraz bekleyip yeniden dene; sorun sürerse HakoSupport üzerinden teknik destek iste."
         }
       ]
     },
