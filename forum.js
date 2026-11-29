@@ -44,7 +44,9 @@ const permissionLabels={
  lockTopics:"Konuları kilitleme",
  hideReplies:"Yanıtları gizleme / geri açma",
  deleteReplies:"Yanıtları silme",
- viewAuditLogs:"İşlem günlüğünü görüntüleme"
+ viewAuditLogs:"İşlem günlüğünü görüntüleme",
+ reviewReports:"Ban şüphelileri ve uyarı incelemeleri",
+ adminChat:"Yönetici–moderatör özel sohbeti"
 };
 function openAuditPanel(){
  if(!isOwner&&!can("viewAuditLogs"))return;
