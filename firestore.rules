@@ -78,10 +78,15 @@ service cloud.firestore {
         && request.resource.data.uid == uid
         && request.resource.data.rank == "Kullanıcı"
         && request.resource.data.title == ""
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 2
+        && request.resource.data.displayName.size() <= 40
         && request.resource.data.description is string
         && request.resource.data.description.size() <= 240
         && request.resource.data.avatarData is string
-        && request.resource.data.avatarData.size() <= 240000;
+        && request.resource.data.avatarData.size() <= 240000
+        && request.resource.data.avatarUrl is string
+        && request.resource.data.avatarUrl.size() <= 500;
       allow update: if admin() || (signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           "displayName","description","avatarUrl","avatarData","avatarFingerprint","updatedAt"
@@ -92,7 +97,9 @@ service cloud.firestore {
         && request.resource.data.description is string
         && request.resource.data.description.size() <= 240
         && request.resource.data.avatarData is string
-        && request.resource.data.avatarData.size() <= 240000);
+        && request.resource.data.avatarData.size() <= 240000
+        && request.resource.data.avatarUrl is string
+        && request.resource.data.avatarUrl.size() <= 500);
       allow delete: if admin();
     }
 
