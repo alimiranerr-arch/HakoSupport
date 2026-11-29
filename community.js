@@ -9,6 +9,8 @@ const AVATARS=["025a9fe9e7b4a0f6c9112a5f4d49d633.jpg","040aa989424879495621dc01f
 const AVATAR_BASE="https://raw.githubusercontent.com/alimiranerr-arch/MalzemeSevkiyatDeposuHAKO/main/kullan%C4%B1c%C4%B1lar%20i%C3%A7in%20profiller/";
 const GENERIC_AVATAR="https://raw.githubusercontent.com/alimiranerr-arch/MalzemeSevkiyatDeposuHAKO/main/e6807b2cccdca8743231481b3d6f28ff.jpg";
 const canReview=()=>isAdmin||(userRecord?.isModerator===true&&userRecord?.moderatorPermissions?.reviewReports===true);
+const canChat=()=>isAdmin||(userRecord?.isModerator===true&&userRecord?.moderatorPermissions?.adminChat===true);
+const canAccessPanel=()=>canReview()||canChat();
 let current=null,userRecord=null,profile=null,isAdmin=false,noticeStop=null,noticeCache=new Set(),profileModal=null,adminModal=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -80,11 +82,11 @@ function showToast(title,message){
 }
 function closeToast(){const t=$("communityToast");if(t)t.hidden=true}
 function openAdmin(){
- if(!canReview())return;
+ if(!canAccessPanel())return;
  if(adminModal){adminModal.remove();adminModal=null}
- adminModal=document.createElement("div");adminModal.className="community-modal";adminModal.innerHTML='<section class="community-dialog"><button id="communityAdminClose" type="button" style="float:right">✕</button><span class="eyebrow">ORVEX COMMUNITY CONTROL</span><h2>Topluluk yönetimi</h2><div id="communityMembersSection" class="community-grid"><div><h3>Üyeler ve rütbeler</h3><div id="communityAdminUsers">Yükleniyor…</div></div></div><h3>Ban şüphelileri / inceleme kuyruğu</h3><div class="community-grid"><div><p class="community-muted">Fotoğraf benzerliği yalnızca inceleme işaretidir; otomatik ban uygulanmaz.</p><div id="communityBanCases">Yükleniyor…</div></div><div><h3>Yönetici – moderatör özel sohbeti</h3><p class="community-muted">Yalnızca yönetici ve admin tarafından özel sohbet izni verilen moderatörler erişebilir.</p><div id="communityAdminChat" class="community-notice">Yükleniyor…</div><form id="communityAdminChatForm"><textarea id="communityAdminChatInput" maxlength="2000" placeholder="Yöneticiye / moderatör ekibine mesaj yaz…" required></textarea><button class="community-action">Mesajı gönder</button></form></div></div></section>';
+ adminModal=document.createElement("div");adminModal.className="community-modal";adminModal.innerHTML='<section class="community-dialog"><button id="communityAdminClose" type="button" style="float:right">✕</button><span class="eyebrow">ORVEX COMMUNITY CONTROL</span><h2>Topluluk yönetimi</h2><div id="communityMembersSection" class="community-grid"><div><h3>Üyeler ve rütbeler</h3><div id="communityAdminUsers">Yükleniyor…</div></div></div><section id="communityReviewSection"><h3>Ban şüphelileri / inceleme kuyruğu</h3><div class="community-grid"><div><p class="community-muted">Fotoğraf benzerliği yalnızca inceleme işaretidir; otomatik ban uygulanmaz.</p><div id="communityBanCases">Yükleniyor…</div></div></div></section><section id="communityChatSection"><div class="community-grid"><div><h3>Yönetici – moderatör özel sohbeti</h3><p class="community-muted">Yalnızca yönetici ve admin tarafından özel sohbet izni verilen moderatörler erişebilir.</p><div id="communityAdminChat" class="community-notice">Yükleniyor…</div><form id="communityAdminChatForm"><textarea id="communityAdminChatInput" maxlength="2000" placeholder="Yöneticiye / moderatör ekibine mesaj yaz…" required></textarea><button class="community-action">Mesajı gönder</button></form></div></div></section>';
  document.body.append(adminModal);$("communityAdminClose").onclick=()=>adminModal.remove();
- if(isAdmin){loadAdminUsers();$("communityMembersSection").hidden=false;}else $("communityMembersSection").hidden=true;const chatAllowed=isAdmin||userRecord?.moderatorPermissions?.adminChat===true;$("communityAdminChat")?.closest("div")?.classList.toggle("hidden",!chatAllowed);$("communityAdminChatForm")?.classList.toggle("hidden",!chatAllowed);watchBanCases();syncDuplicateCases();scanExpiredWarnings();startAdminChat();
+ if(isAdmin){loadAdminUsers();$("communityMembersSection").hidden=false;}else $("communityMembersSection").hidden=true;const chatAllowed=isAdmin||userRecord?.moderatorPermissions?.adminChat===true;$("communityAdminChat")?.closest("div")?.classList.toggle("hidden",!chatAllowed);$("communityAdminChatForm")?.classList.toggle("hidden",!chatAllowed);$("communityReviewSection").hidden=!canReview();$("communityChatSection").hidden=!canChat();if(canReview()){watchBanCases();syncDuplicateCases();scanExpiredWarnings()}if(canChat())startAdminChat();
 }
 async function loadAdminUsers(){
  const root=$("communityAdminUsers");root.textContent="Üyeler yükleniyor…";
@@ -159,6 +161,6 @@ onAuthStateChanged(auth,async u=>{
  try{
   if(!isAdmin){const userSnap=await getDoc(doc(db,"users",u.uid));userRecord=userSnap.exists()?userSnap.data():null}
   if(!isApproved()){ $("communityWrap")?.remove();return}
-  await ensureProfile(u);ensureShell();renderSummary();$("communityAdminBtn").hidden=!canReview();$("communityAdminBtn").textContent=isAdmin?"Topluluk yönetimi":"Moderasyon incelemeleri";startNotifications(u.uid);
+  await ensureProfile(u);ensureShell();renderSummary();$("communityAdminBtn").hidden=!canAccessPanel();$("communityAdminBtn").textContent=isAdmin?"Topluluk yönetimi":"Moderasyon incelemeleri";startNotifications(u.uid);
  }catch(e){console.error("Topluluk profili başlatılamadı:",e)}
 });
