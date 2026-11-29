@@ -19,13 +19,13 @@ function ensureProfileMenu(){
  `;document.head.append(css);
  
  const menu=document.createElement("section");menu.id="profileMenu";menu.className="profile-menu hidden";
- menu.innerHTML='<div class="profile-menu-head"><strong id="profileName"></strong><div id="profileTitles" class="profile-titles"></div><small id="profileEmail"></small></div><div id="profileStats" class="profile-stats">İstatistikler yükleniyor…</div><button id="profileAdminOpen" class="primary full hidden" type="button">Yönetim paneli</button>';
+ menu.innerHTML='<div class="profile-menu-head"><strong id="profileName"></strong><div id="profileTitles" class="profile-titles"></div><small id="profileEmail"></small></div><div id="profileStats" class="profile-stats">İstatistikler yükleniyor…</div><button id="profileAdminOpen" class="primary full hidden" type="button">Yönetim paneli</button><button id="profileAuditOpen" class="primary full hidden" type="button">İşlem günlüğü</button>';
  document.querySelector(".forum-top").append(menu);
  $("signedIn").setAttribute("role","button");$("signedIn").setAttribute("tabindex","0");$("signedIn").setAttribute("aria-haspopup","true");$("signedIn").setAttribute("aria-expanded","false");
  $("signedIn").onclick=async()=>{menu.classList.toggle("hidden");$("signedIn").setAttribute("aria-expanded",String(!menu.classList.contains("hidden")));if(!menu.classList.contains("hidden"))await loadProfileStats()};
- $("profileAdminOpen").onclick=()=>{menu.classList.add("hidden");openAdminPanel()};
+ $("profileAdminOpen").onclick=()=>{menu.classList.add("hidden");openAdminPanel()};$("profileAuditOpen").onclick=()=>{menu.classList.add("hidden");openAuditPanel()};
  $("profileName").textContent=user.displayName||user.email?.split("@")[0]||"Hako üyesi";$("profileEmail").textContent=user.email||"";refreshProfileTitles();
- $("profileAdminOpen").classList.toggle("hidden",!isOwner);
+ $("profileAdminOpen").classList.toggle("hidden",!isOwner);$("profileAuditOpen").classList.toggle("hidden",!(isOwner||can("viewAuditLogs")));
 }
 function refreshProfileTitles(){const root=$("profileTitles");if(!root)return;root.replaceChildren();if(isOwner){const a=document.createElement("span");a.className="profile-title admin";a.textContent="✦ HAKO · ADMIN";root.append(a)}else if(isModerator){const m=document.createElement("span");m.className="profile-title mod";m.textContent="◆ MODERATÖR";root.append(m)}}
 async function loadProfileStats(){
@@ -46,6 +46,13 @@ const permissionLabels={
  deleteReplies:"Yanıtları silme",
  viewAuditLogs:"İşlem günlüğünü görüntüleme"
 };
+function openAuditPanel(){
+ if(!isOwner&&!can("viewAuditLogs"))return;
+ let modal=$("auditPanelModal");
+ if(!modal){modal=document.createElement("div");modal.id="auditPanelModal";modal.className="modal";modal.innerHTML='<section class="dialog admin-dialog"><button class="x" id="auditPanelClose">×</button><span class="eyebrow">HAKO MODERASYON</span><h2>İşlem günlüğü</h2><div id="profileAuditList">Yükleniyor…</div></section>';document.body.append(modal);$("auditPanelClose").onclick=()=>modal.classList.add("hidden")}
+ modal.classList.remove("hidden");const root=$("profileAuditList");root.textContent="Kayıtlar yükleniyor…";
+ getDocs(query(collection(db,"auditLogs"),orderBy("createdAt","desc"),limit(100))).then(snap=>{root.replaceChildren();if(snap.empty){root.textContent="Henüz işlem kaydı yok.";return}snap.forEach(s=>{const d=s.data(),item=document.createElement("article");item.className="audit-item";const title=document.createElement("strong"),meta=document.createElement("small"),detail=document.createElement("p");title.textContent=d.action||"İşlem";meta.textContent=(d.actorEmail||d.actorUid||"Bilinmeyen")+" · "+date(d.createdAt);detail.textContent=JSON.stringify(d.details||{});item.append(title,meta,detail);root.append(item)})}).catch(e=>root.textContent="Günlük yüklenemedi: "+e.message);
+}
 function openAdminPanel(){
  if(!isOwner)return;
  let modal=$("adminPanelModal");
