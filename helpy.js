@@ -52,7 +52,7 @@ function addStyles() {
   const style = document.createElement("style");
   style.id = "helpyStyles";
   style.textContent = `
-    #helpyLauncher{position:fixed;right:26px;bottom:24px;z-index:1000;border:0;border-radius:18px;background:#17264b;color:#fff;padding:11px 20px 11px 12px;display:flex;align-items:center;gap:12px;box-shadow:0 12px 34px #17264b45;cursor:pointer;font:750 15px system-ui;letter-spacing:.1px}
+    #helpyLauncher{position:fixed;right:26px;bottom:24px;z-index:1000;border:0;border-radius:18px;background:#fff;color:#17213b;padding:11px 20px 11px 12px;display:flex;align-items:center;gap:12px;box-shadow:0 12px 34px #17264b25;border:1px solid #e5e9f1;cursor:pointer;font:750 15px system-ui;letter-spacing:.1px}
     #helpyLauncher img{width:52px;height:52px;object-fit:contain;border-radius:14px;background:#fff}
     #helpyPanel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1001;width:min(1160px,calc(100vw - 64px));height:min(880px,calc(100vh - 64px));background:#fff;border:1px solid #dfe5f1;border-radius:26px;box-shadow:0 28px 100px #101d3b55;display:flex;flex-direction:column;overflow:hidden;color:#17213b}
     #helpyPanel[hidden],#helpyLauncher[hidden]{display:none}
@@ -82,20 +82,20 @@ function addStyles() {
     #helpyQuotaForm{display:grid;gap:8px;margin-top:9px}
     #helpyQuotaReason{width:100%;box-sizing:border-box;min-height:62px;resize:vertical;border:1px solid #dfe4ee;border-radius:9px;padding:10px;font:13px system-ui}
     #helpyQuotaSubmit{border:0;border-radius:9px;background:#263e78;color:#fff;padding:10px;font-weight:700;cursor:pointer}
-    #helpyPanel[data-theme="dark"]{background:#17191f;color:#f1f3f6;border-color:#343943}
-    #helpyPanel[data-theme="dark"] #helpyMessages{background:#20232b}
-    #helpyPanel[data-theme="dark"] .helpy-msg.bot{background:#2b303a;border-color:#3a414d;color:#f1f3f6}
-    #helpyPanel[data-theme="dark"] .helpy-msg.user{background:#343e55;border-color:#46536d;color:#fff}
-    #helpyPanel[data-theme="dark"] .helpy-status,#helpyPanel[data-theme="dark"] #helpyQuota,#helpyPanel[data-theme="dark"] #helpyQuotaActions,#helpyPanel[data-theme="dark"] #helpyForm{background:#191c23;color:#c5cad4;border-color:#343943}
-    #helpyPanel[data-theme="dark"] #helpyInput,#helpyPanel[data-theme="dark"] #helpyQuotaReason{background:#252a33;color:#fff;border-color:#444c59}
-    #helpyPanel[data-theme="dark"] #helpySend{background:#5878bd}
+    #helpyPanel[data-theme="dark"]{background:#080d0a;color:#effff3;border-color:#1d5a36;box-shadow:0 28px 100px #000b}
+    #helpyPanel[data-theme="dark"] .helpy-head{background:linear-gradient(120deg,#050805 0%,#0c2617 58%,#14532d 100%);color:#f0fff4}\n    #helpyPanel[data-theme="dark"] .helpy-head small{color:#a7e8bd}\n    #helpyPanel[data-theme="dark"] #helpyMessages{background:#0b120e}
+    #helpyPanel[data-theme="dark"] .helpy-msg.bot{background:#121d16;border-color:#244b32;color:#effff3}
+    #helpyPanel[data-theme="dark"] .helpy-msg.user{background:#16452a;border-color:#267344;color:#f2fff5}
+    #helpyPanel[data-theme="dark"] .helpy-status,#helpyPanel[data-theme="dark"] #helpyQuota,#helpyPanel[data-theme="dark"] #helpyQuotaActions,#helpyPanel[data-theme="dark"] #helpyForm{background:#080e0a;color:#c7e8d0;border-color:#23452e}
+    #helpyPanel[data-theme="dark"] #helpyInput,#helpyPanel[data-theme="dark"] #helpyQuotaReason{background:#101a13;color:#f2fff5;border-color:#28623b}
+    #helpyPanel[data-theme="dark"] #helpySend{background:linear-gradient(115deg,#166534,#22a052);color:#fff}\n    #helpyPanel[data-theme="dark"] #helpyQuotaToggle,#helpyPanel[data-theme="dark"] #helpyQuotaRefresh{background:#153b25;color:#caffd8}\n    #helpyPanel[data-theme="dark"] #helpyQuotaSubmit{background:#18743b;color:#fff}\n    #helpyPanel[data-theme="dark"] #helpySettings{background:#101a13;color:#effff3;border-color:#285238}\n    #helpyPanel[data-theme="dark"] .helpy-theme-choice{background:#111d15;color:#effff3;border-color:#2b4c35}\n    #helpyPanel[data-theme="dark"] .helpy-theme-choice[aria-pressed="true"]{background:#17472a;border-color:#36a45c}
     #helpyPanel[data-theme="monochrome"]{background:#fff;color:#000;border:2px solid #000}
-    #helpyPanel[data-theme="monochrome"] .helpy-head{background:#000;color:#fff}
+    #helpyPanel[data-theme="monochrome"] .helpy-head{background:#000;color:#fff}\n    #helpyPanel[data-theme="monochrome"] .helpy-head small{color:#ddd}
     #helpyPanel[data-theme="monochrome"] #helpyMessages{background:#f1f1f1}
     #helpyPanel[data-theme="monochrome"] .helpy-msg.bot{background:#fff;color:#000;border:1px solid #aaa;box-shadow:none}
     #helpyPanel[data-theme="monochrome"] .helpy-msg.user{background:#dedede;color:#000;border:1px solid #888}
     #helpyPanel[data-theme="monochrome"] .helpy-status,#helpyPanel[data-theme="monochrome"] #helpyQuota,#helpyPanel[data-theme="monochrome"] #helpyQuotaActions,#helpyPanel[data-theme="monochrome"] #helpyForm{background:#fff;color:#111;border-color:#bbb}
-    #helpyPanel[data-theme="monochrome"] #helpySend{background:#000;color:#fff}
+    #helpyPanel[data-theme="monochrome"] #helpySend{background:#000;color:#fff}\n    #helpyPanel[data-theme="monochrome"] #helpySettings{background:#fff;color:#000;border-color:#000}\n    #helpyPanel[data-theme="monochrome"] .helpy-theme-choice{background:#fff;color:#000;border-color:#999}\n    #helpyPanel[data-theme="monochrome"] .helpy-theme-choice[aria-pressed="true"]{background:#e5e5e5;border-color:#000}\n    #helpyPanel[data-theme="monochrome"] #helpyQuotaToggle,#helpyPanel[data-theme="monochrome"] #helpyQuotaRefresh,#helpyPanel[data-theme="monochrome"] #helpyQuotaSubmit{background:#000;color:#fff}
     @media(max-width:640px){#helpyLauncher{right:14px;bottom:14px}#helpyPanel{width:calc(100vw - 16px);height:calc(100vh - 16px);border-radius:17px}.helpy-head{padding:13px 14px;min-height:82px}.helpy-head img{width:52px;height:52px}.helpy-head strong{font-size:18px}.helpy-head small{font-size:10px}.helpy-msg{max-width:92%;font-size:14px;padding:12px 14px}#helpyForm{padding:12px}#helpySend{padding:0 17px}#helpySettings{right:12px;top:72px}}
   `;
   document.head.append(style);
