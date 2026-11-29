@@ -70,6 +70,53 @@ service cloud.firestore {
       allow update, delete: if admin();
     }
 
+    // Public community profiles: members may edit only their own public-facing fields.
+    // Rank, title and moderator status are administrator-controlled.
+    match /publicProfiles/{uid} {
+      allow read: if true;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.rank == "Kullanıcı"
+        && request.resource.data.title == ""
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 240
+        && request.resource.data.avatarData is string
+        && request.resource.data.avatarData.size() <= 240000;
+      allow update: if admin() || (signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          "displayName","description","avatarUrl","avatarData","avatarFingerprint","updatedAt"
+        ])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 2
+        && request.resource.data.displayName.size() <= 40
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 240
+        && request.resource.data.avatarData is string
+        && request.resource.data.avatarData.size() <= 240000);
+      allow delete: if admin();
+    }
+
+    // Admin-only moderation review queue. A review flag is not an automatic ban.
+    match /banReviewCases/{caseId} {
+      allow read, create, update, delete: if admin();
+    }
+
+    // In-app warnings and other notices: admins send; the account owner reads and marks read.
+    match /users/{uid}/notifications/{notificationId} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if admin()
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 100
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 1200
+        && request.resource.data.read == false;
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["read","readAt"])
+        && request.resource.data.read == true;
+      allow delete: if admin();
+    }
+
     match /tickets/{ticketId} {
       allow create: if approved()
         && request.resource.data.uid == request.auth.uid
