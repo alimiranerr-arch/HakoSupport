@@ -133,10 +133,21 @@ function buildWidget() {
   const mascot = document.getElementById("helpyMascot");
   const setMood = (mood) => {
     const pose = poses[mood] || poses.idle;
-    mascot.src = ROOT + pose.file;
+    // GIF aynı dosyaya geri dönse bile animasyon baştan ve kesintisiz oynasın.
+    const animatedSrc = ROOT + encodeURIComponent(pose.file) + "?mood=" + encodeURIComponent(mood) + "&t=" + Date.now();
+    mascot.dataset.mood = mood;
+    mascot.src = animatedSrc;
     mascot.alt = pose.alt;
+    mascot.onerror = () => {
+      mascot.onerror = null;
+      mascot.src = ROOT + poses.idle.file;
+      mascot.alt = poses.idle.alt;
+    };
     const launcherImg = launcher.querySelector("img");
-    if (launcherImg) launcherImg.src = ROOT + pose.file;
+    if (launcherImg) {
+      launcherImg.src = animatedSrc;
+      launcherImg.onerror = () => { launcherImg.onerror = null; launcherImg.src = ROOT + poses.idle.file; };
+    }
   };
   const addMessage = (role, text) => {
     const el = document.createElement("div");
