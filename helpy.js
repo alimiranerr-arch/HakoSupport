@@ -15,7 +15,7 @@ async function findKnownError(text) {
   const catalog = await ERROR_CATALOG_PROMISE;
   if (!catalog) return null;
   const normalized = String(text || "").toUpperCase();
-  const candidates = normalized.match(/(?:HAKO|AQUA|ORVEX)-\\d{4}|(?:CODE:)?\\d{4}/g) || [];
+  const candidates = normalized.match(/(?:HAKO|AQUA|ORVEX)-\d{4}|(?:CODE:)?\d{4}/g) || [];
   for (const candidate of candidates) {
     const code = candidate.replace(/^CODE:/, "");
     for (const site of catalog.sites || []) {
@@ -274,8 +274,8 @@ function buildWidget() {
     if (knownError) {
       input.value = "";
       addMessage("user", text);
-      const answer = knownError.code + " · " + knownError.site + "\\n" +
-        knownError.title + "\\n" + knownError.message + "\\nÖneri: " + knownError.fix;
+      const answer = knownError.code + " · " + knownError.site + "\n" +
+        knownError.title + "\n" + knownError.message + "\nÖneri: " + knownError.fix;
       history.push({ role: "user", content: text }, { role: "assistant", content: answer });
       addMessage("assistant", answer);
       setMood("happy");
