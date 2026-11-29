@@ -131,24 +131,36 @@ function buildWidget() {
     <form id="helpyForm"><input id="helpyInput" maxlength="1200" autocomplete="off" placeholder="Hatanı veya sorununu yaz..." required><button id="helpySend" type="submit">Gönder</button></form>`;
   document.body.append(launcher, panel);
   const mascot = document.getElementById("helpyMascot");
+  let moodTimer = null;
+  const imageCache = new Map();
+  // GIF'leri önceden yükle: ilk ruh hâli değişiminde boş/önceki kare görünmesin.
+  Object.entries(poses).forEach(([mood, pose]) => {
+    const image = new Image();
+    image.src = ROOT + encodeURIComponent(pose.file);
+    imageCache.set(mood, image);
+  });
   const setMood = (mood) => {
     const pose = poses[mood] || poses.idle;
-    if (mascot.dataset.mood === mood) return;
-    // GIF aynı dosyaya geri dönse bile animasyon baştan ve kesintisiz oynasın.
-    const animatedSrc = ROOT + encodeURIComponent(pose.file) + "?mood=" + encodeURIComponent(mood) + "&t=" + Date.now();
-    mascot.dataset.mood = mood;
-    mascot.src = animatedSrc;
-    mascot.alt = pose.alt;
-    mascot.onerror = () => {
-      mascot.onerror = null;
-      mascot.src = ROOT + poses.idle.file;
-      mascot.alt = poses.idle.alt;
-    };
-    const launcherImg = launcher.querySelector("img");
-    if (launcherImg) {
-      launcherImg.src = animatedSrc;
-      launcherImg.onerror = () => { launcherImg.onerror = null; launcherImg.src = ROOT + poses.idle.file; };
+    if (moodTimer) {
+      window.clearTimeout(moodTimer);
+      moodTimer = null;
     }
+    if (mascot.dataset.mood === mood) return;
+    // Her geçişte GIF'i yeniden başlat; başlık ve açma düğmesi aynı pozu göstersin.
+    const animatedSrc = ROOT + encodeURIComponent(pose.file) + "?v=" + encodeURIComponent(mood) + "-" + Date.now();
+    const applyImage = (img, fallbackPose) => {
+      if (!img) return;
+      img.onerror = () => {
+        img.onerror = null;
+        img.src = ROOT + encodeURIComponent(fallbackPose.file);
+        img.alt = fallbackPose.alt;
+      };
+      img.src = animatedSrc;
+      img.alt = pose.alt;
+    };
+    mascot.dataset.mood = mood;
+    applyImage(mascot, poses.idle);
+    applyImage(launcher.querySelector("img"), poses.idle);
   };
   const addMessage = (role, text) => {
     const el = document.createElement("div");
@@ -247,6 +259,10 @@ function buildWidget() {
     addMessage("user", text);
     history.push({ role: "user", content: text });
     setMood("thinking");
+    // Uzun yanıt beklerken Helpy düşünme animasyonundan not alma animasyonuna geçsin.
+    moodTimer = window.setTimeout(() => {
+      if (busy) setMood("noting");
+    }, 2400);
     document.getElementById("helpyStatus").textContent = "Helpy çözüm arıyor…";
     try {
       const result = guestMode
