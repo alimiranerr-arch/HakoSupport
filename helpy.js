@@ -8,6 +8,23 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const askHelpy = httpsCallable(getFunctions(app), "askHelpy", { timeout: 65000 });
 const HELPY_GUEST_ENDPOINT = "https://hako-helpy-server.alimiranerr.workers.dev/ask";
+const ERROR_CATALOG_PROMISE = fetch(new URL("./errors/catalog.json", import.meta.url), { cache: "no-store" })
+  .then(response => response.ok ? response.json() : null)
+  .catch(() => null);
+async function findKnownError(text) {
+  const catalog = await ERROR_CATALOG_PROMISE;
+  if (!catalog) return null;
+  const normalized = String(text || "").toUpperCase();
+  const candidates = normalized.match(/(?:HAKO|AQUA|ORVEX)-\\d{4}|(?:CODE:)?\\d{4}/g) || [];
+  for (const candidate of candidates) {
+    const code = candidate.replace(/^CODE:/, "");
+    for (const site of catalog.sites || []) {
+      const item = (site.codes || []).find(entry => entry.code.toUpperCase() === code);
+      if (item) return { site: site.name, ...item };
+    }
+  }
+  return null;
+}
 async function askHelpyGuest(messages) {
   const response = await fetch(HELPY_GUEST_ENDPOINT, {
     method: "POST",
@@ -250,6 +267,19 @@ function buildWidget() {
       addMessage("assistant", greeting);
       setMood("happy");
       document.getElementById("helpyStatus").textContent = "Teknik destek için hazırım.";
+      return;
+    }
+
+    const knownError = await findKnownError(text);
+    if (knownError) {
+      input.value = "";
+      addMessage("user", text);
+      const answer = knownError.code + " · " + knownError.site + "\\n" +
+        knownError.title + "\\n" + knownError.message + "\\nÖneri: " + knownError.fix;
+      history.push({ role: "user", content: text }, { role: "assistant", content: answer });
+      addMessage("assistant", answer);
+      setMood("happy");
+      document.getElementById("helpyStatus").textContent = "Hata kodu bilgi bankasından bulundu.";
       return;
     }
 
