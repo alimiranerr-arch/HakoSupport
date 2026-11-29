@@ -56,10 +56,10 @@ function addStyles() {
     #helpyLauncher img{width:52px;height:52px;object-fit:contain;border-radius:14px;background:#fff}
     #helpyPanel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1001;width:min(1160px,calc(100vw - 64px));height:min(880px,calc(100vh - 64px));background:#fff;border:1px solid #dfe5f1;border-radius:26px;box-shadow:0 28px 100px #101d3b55;display:flex;flex-direction:column;overflow:hidden;color:#17213b}
     #helpyPanel[hidden],#helpyLauncher[hidden]{display:none}
-    .helpy-head{background:linear-gradient(115deg,#142347,#304d88);color:#fff;padding:18px 24px;display:flex;align-items:center;gap:16px;min-height:100px}
+    .helpy-head{position:relative;background:linear-gradient(115deg,#142347,#304d88);color:#fff;padding:18px 24px;display:flex;align-items:center;gap:16px;min-height:100px}
     .helpy-head img{width:68px;height:68px;object-fit:contain;background:#fff;border-radius:18px;padding:3px}
     .helpy-head strong{display:block;font-size:21px;letter-spacing:.2px}.helpy-head small{display:block;color:#d6def2;font-size:12px;margin-top:4px}
-    .helpy-head-actions{margin-left:auto;display:flex;gap:9px}
+    .helpy-head-actions{position:absolute;top:18px;right:24px;display:flex;gap:9px}
     #helpySettingsBtn,#helpyClose{border:1px solid #ffffff35;background:#ffffff18;color:#fff;border-radius:11px;padding:10px 13px;cursor:pointer;font-weight:700}
     #helpySettings{position:absolute;right:78px;top:82px;z-index:5;width:230px;padding:15px;background:#fff;color:#17213b;border:1px solid #dfe5f1;border-radius:16px;box-shadow:0 14px 40px #101d3b30}
     #helpySettings[hidden]{display:none}
@@ -96,7 +96,7 @@ function addStyles() {
     #helpyPanel[data-theme="monochrome"] .helpy-msg.user{background:#dedede;color:#000;border:1px solid #888}
     #helpyPanel[data-theme="monochrome"] .helpy-status,#helpyPanel[data-theme="monochrome"] #helpyQuota,#helpyPanel[data-theme="monochrome"] #helpyQuotaActions,#helpyPanel[data-theme="monochrome"] #helpyForm{background:#fff;color:#111;border-color:#bbb}
     #helpyPanel[data-theme="monochrome"] #helpySend{background:#000;color:#fff}\n    #helpyPanel[data-theme="monochrome"] #helpySettings{background:#fff;color:#000;border-color:#000}\n    #helpyPanel[data-theme="monochrome"] .helpy-theme-choice{background:#fff;color:#000;border-color:#999}\n    #helpyPanel[data-theme="monochrome"] .helpy-theme-choice[aria-pressed="true"]{background:#e5e5e5;border-color:#000}\n    #helpyPanel[data-theme="monochrome"] #helpyQuotaToggle,#helpyPanel[data-theme="monochrome"] #helpyQuotaRefresh,#helpyPanel[data-theme="monochrome"] #helpyQuotaSubmit{background:#000;color:#fff}
-    @media(max-width:640px){#helpyLauncher{right:14px;bottom:14px}#helpyPanel{width:calc(100vw - 16px);height:calc(100vh - 16px);border-radius:17px}.helpy-head{padding:13px 14px;min-height:82px}.helpy-head img{width:52px;height:52px}.helpy-head strong{font-size:18px}.helpy-head small{font-size:10px}.helpy-msg{max-width:92%;font-size:14px;padding:12px 14px}#helpyForm{padding:12px}#helpySend{padding:0 17px}#helpySettings{right:12px;top:72px}}
+    @media(max-width:640px){#helpyLauncher{right:14px;bottom:14px}#helpyPanel{width:calc(100vw - 16px);height:calc(100vh - 16px);border-radius:17px}.helpy-head{padding:13px 14px;min-height:82px}.helpy-head-actions{top:12px;right:12px}.helpy-head img{width:52px;height:52px}.helpy-head strong{font-size:18px}.helpy-head small{font-size:10px}.helpy-msg{max-width:92%;font-size:14px;padding:12px 14px}#helpyForm{padding:12px}#helpySend{padding:0 17px}#helpySettings{right:12px;top:72px}}
   `;
   document.head.append(style);
 }
@@ -122,7 +122,7 @@ function buildWidget() {
     <aside id="helpySettings" hidden><div class="helpy-settings-title">Görünüm ayarları</div>
       <button class="helpy-theme-choice" type="button" data-theme-choice="light"><span class="helpy-theme-dot" style="background:#fff"></span>Açık tema</button>
       <button class="helpy-theme-choice" type="button" data-theme-choice="dark"><span class="helpy-theme-dot" style="background:#252a33"></span>Koyu tema</button>
-      <button class="helpy-theme-choice" type="button" data-theme-choice="monochrome"><span class="helpy-theme-dot" style="background:linear-gradient(90deg,#000 50%,#fff 50%)"></span>Siyah-beyaz</button>
+      
     </aside>
     <div id="helpyMessages" aria-live="polite"></div>
     <div id="helpyQuota">Günlük mesaj hakkı kontrol ediliyor…</div>
