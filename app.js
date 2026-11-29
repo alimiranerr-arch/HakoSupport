@@ -281,7 +281,7 @@ onAuthStateChanged(auth,async user=>{
   },err=>{$("pendingView").classList.remove("hidden");$("pendingText").textContent="Hesap bilgisi okunamadı: "+err.message});stops.push(unsub);
 });
 function showApprovedApp(){$("pendingView").classList.add("hidden");$("appView").classList.remove("hidden");$("adminPanel").classList.toggle("hidden",!isAdmin);if(isAdmin){watchAdminData();watchBugReports(false)}}
-function watchUserTickets(){const q=query(collection(db,"tickets"),where("uid","==",currentUser.uid),orderBy("createdAt","desc"));stops.push(onSnapshot(q,s=>{const root=$("myTickets");root.innerHTML=s.empty?'<p class="muted">Henüz destek talebin yok.</p>':"";s.forEach(d=>root.append(ticketCard(d.id,d.data(),false)))}));}
+function watchUserTickets(){const root=$("myTickets");const q=query(collection(db,"tickets"),where("uid","==",currentUser.uid),orderBy("createdAt","desc"));stops.push(onSnapshot(q,s=>{root.innerHTML=s.empty?'<p class="muted">Henüz destek talebin yok.</p>':"";s.forEach(d=>root.append(ticketCard(d.id,d.data(),false)));},err=>{root.textContent="Destek talepleri yüklenemedi: "+err.message;}));}
 function watchAdminData(){watchAquaWorldReports();watchAdminTickets();watchAdminChats();watchPendingUsers();watchHelpyQuotaUsers();watchHelpyQuotaRequests();watchSites();watchErrorCodes();watchBugReports(true);}
 
 function watchAquaWorldReports(){
@@ -300,7 +300,7 @@ function watchAquaWorldReports(){
  },err=>{root.textContent="AquaWorld raporları okunamadı: "+err.message}));
 }
 
-function watchAdminTickets(){const q=query(collection(db,"tickets"),orderBy("createdAt","desc"));stops.push(onSnapshot(q,s=>{const root=$("allTickets");root.innerHTML=s.empty?'<p class="muted">Henüz talep yok.</p>':"";s.forEach(d=>root.append(ticketCard(d.id,d.data(),true)))}));}
+function watchAdminTickets(){const root=$("allTickets");const q=query(collection(db,"tickets"),orderBy("createdAt","desc"));stops.push(onSnapshot(q,s=>{root.innerHTML=s.empty?'<p class="muted">Henüz talep yok.</p>':"";s.forEach(d=>root.append(ticketCard(d.id,d.data(),true)));},err=>{root.textContent="Destek talepleri yüklenemedi: "+err.message;}));}
 function ticketCard(id,t,admin){
  const el=document.createElement("article");el.className="ticket";
  const top=document.createElement("div");top.className="ticket-top";
@@ -393,34 +393,31 @@ function watchHelpyQuotaUsers(){
   const root=$("helpyQuotaUsers");
   if(!root)return;
   const userQuery=query(collection(db,"users"),where("status","==","approved"));
-  const quotaStops=new Map();
-  const users=new Map();
-  const quotas=new Map();
+  const quotaStops=new Map(),users=new Map(),quotas=new Map(),quotaErrors=new Map();
   const render=()=>{
     root.innerHTML="";
     const rows=[...users.entries()].map(([uid,u])=>{
       const q=quotas.get(uid)||{};
       const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
       const used=q.day===today?Math.max(0,Number(q.used)||0):0;
-      const daily=Math.max(0,50-used);
-      const bonus=Math.max(0,Number(q.bonusRemaining)||0);
-      return {uid,email:u.email||"E-postasız kullanıcı",daily,bonus,total:daily+bonus};
+      const daily=Math.max(0,50-used),bonus=Math.max(0,Number(q.bonusRemaining)||0);
+      return {uid,email:u.email||"E-postasız kullanıcı",daily,bonus,total:daily+bonus,error:quotaErrors.get(uid)};
     }).sort((a,b)=>a.email.localeCompare(b.email,"tr"));
     if(!rows.length){root.innerHTML='<p class="muted">Onaylı kullanıcı bulunmuyor.</p>';return;}
     rows.forEach(x=>{
       const card=document.createElement("article");card.className="ticket";
       const h=document.createElement("h3");h.textContent=x.email;
-      const p=document.createElement("p");p.textContent="Günlük kalan: "+x.daily+"/50 · Ek hak: "+x.bonus+" · Toplam kalan: "+x.total;
+      const p=document.createElement("p");p.textContent=x.error?"Kota okunamadı: "+x.error:"Günlük kalan: "+x.daily+"/50 · Ek hak: "+x.bonus+" · Toplam kalan: "+x.total;
       card.append(h,p);root.append(card);
     });
   };
   const stopUsers=onSnapshot(userQuery,snap=>{
     const active=new Set(snap.docs.map(d=>d.id));
-    for(const [uid,stop] of quotaStops){if(!active.has(uid)){stop();quotaStops.delete(uid);users.delete(uid);quotas.delete(uid);}}
+    for(const [uid,stop] of quotaStops){if(!active.has(uid)){stop();quotaStops.delete(uid);users.delete(uid);quotas.delete(uid);quotaErrors.delete(uid);}}
     snap.docs.forEach(d=>{
       users.set(d.id,d.data());
       if(!quotaStops.has(d.id)){
-        const stop=onSnapshot(doc(db,"helpyQuotas",d.id),qSnap=>{quotas.set(d.id,qSnap.exists()?qSnap.data():{});render();},err=>{console.warn("H.E.L.P.Y kota okunamadı",err);});
+        const stop=onSnapshot(doc(db,"helpyQuotas",d.id),qSnap=>{quotas.set(d.id,qSnap.exists()?qSnap.data():{});quotaErrors.delete(d.id);render();},err=>{quotaErrors.set(d.id,err.message);render();});
         quotaStops.set(d.id,stop);
       }
     });
@@ -428,8 +425,7 @@ function watchHelpyQuotaUsers(){
   },err=>{root.textContent="Kullanıcı kotaları yüklenemedi: "+err.message;});
   stops.push(()=>{stopUsers();for(const stop of quotaStops.values())stop();quotaStops.clear();});
 }
-
-function watchPendingUsers(){const q=query(collection(db,"users"),where("status","==","pending"));stops.push(onSnapshot(q,s=>{const root=$("pendingUsers");root.innerHTML=s.empty?'<p class="muted">Bekleyen başvuru yok.</p>':"";s.forEach(d=>{const u=d.data(),card=document.createElement("article");card.className="ticket";const h=document.createElement("h3");h.textContent=u.email;const p=document.createElement("p");const names=(u.registeredSites||[]).map(id=>id==="matematiksite"?"MatematikSİTE":id).join(", ");p.textContent="Destek sitesi: "+(u.siteId||"Belirtilmedi")+" · Kayıtlı olduğu projeler: "+(names||"Henüz seçilmedi");const b=document.createElement("button");b.className="btn primary";b.textContent="Başvuruyu onayla";b.onclick=async()=>{try{await updateDoc(doc(db,"users",d.id),{status:"approved",approvedAt:serverTimestamp(),approvedBy:currentUser.uid})}catch(e){alert("Onaylanamadı: "+e.message)}};card.append(h,p,b);root.append(card)})}));}
+function watchPendingUsers(){const root=$("pendingUsers");const q=query(collection(db,"users"),where("status","==","pending"));stops.push(onSnapshot(q,s=>{root.innerHTML=s.empty?'<p class="muted">Bekleyen başvuru yok.</p>':"";s.forEach(d=>{const u=d.data(),card=document.createElement("article");card.className="ticket";const h=document.createElement("h3");h.textContent=u.email;const p=document.createElement("p");const names=(u.registeredSites||[]).map(id=>id==="matematiksite"?"MatematikSİTE":id).join(", ");p.textContent="Destek sitesi: "+(u.siteId||"Belirtilmedi")+" · Kayıtlı olduğu projeler: "+(names||"Henüz seçilmedi");const b=document.createElement("button");b.className="btn primary";b.textContent="Başvuruyu onayla";b.onclick=async()=>{try{await updateDoc(doc(db,"users",d.id),{status:"approved",approvedAt:serverTimestamp(),approvedBy:currentUser.uid})}catch(e){alert("Onaylanamadı: "+e.message)}};card.append(h,p,b);root.append(card)});},err=>{root.textContent="Başvurular yüklenemedi: "+err.message;}));}
 function watchErrorCodes(){
   const q=query(collection(db,"errorCodes"),orderBy("updatedAt","desc"));
   stops.push(onSnapshot(q,s=>{
@@ -458,7 +454,7 @@ function watchErrorCodes(){
     });
   },err=>setMsg("errorCodeMessage","Hata kodları yüklenemedi: "+err.message,true)));
 }
-function watchSites(){const q=query(collection(db,"sites"),orderBy("createdAt","desc"));stops.push(onSnapshot(q,s=>{const root=$("siteList");root.innerHTML=`<div class="ticket"><b>${DEFAULT_SITE.name}</b><p>Varsayılan site · Aktif</p></div>`;s.forEach(d=>{const x=d.data(),card=document.createElement("article");card.className="ticket";const h=document.createElement("h3");h.textContent=x.name;const b=document.createElement("button");b.className="btn secondary";b.textContent=x.active===false?"Siteyi etkinleştir":"Siteyi devre dışı bırak";b.onclick=()=>updateDoc(doc(db,"sites",d.id),{active:x.active===false});card.append(h,b);root.append(card)})}));}
-function watchAdminChats(){const q=query(collection(db,"chats"),orderBy("updatedAt","desc"));stops.push(onSnapshot(q,s=>{const root=$("allChats");root.innerHTML=s.empty?'<p class="muted">Henüz canlı sohbet yok.</p>':"";s.forEach(d=>{const c=d.data(),b=document.createElement("button");b.className="ticket";b.style.width="100%";b.style.textAlign="left";const h=document.createElement("h3");h.textContent=c.email||"Kullanıcı";const p=document.createElement("p");p.textContent=(c.siteId||"")+" · "+d.id.slice(0,8);b.append(h,p);b.onclick=()=>{selectedAdminChatId=d.id;watchAdminMessages(d.id)};root.append(b)})}));}
+function watchSites(){const root=$("siteList");const q=query(collection(db,"sites"),orderBy("createdAt","desc"));stops.push(onSnapshot(q,s=>{root.innerHTML=`<div class="ticket"><b>${DEFAULT_SITE.name}</b><p>Varsayılan site · Aktif</p></div>`;s.forEach(d=>{const x=d.data(),card=document.createElement("article");card.className="ticket";const h=document.createElement("h3");h.textContent=x.name;const b=document.createElement("button");b.className="btn secondary";b.textContent=x.active===false?"Siteyi etkinleştir":"Siteyi devre dışı bırak";b.onclick=()=>updateDoc(doc(db,"sites",d.id),{active:x.active===false});card.append(h,b);root.append(card)});},err=>{root.textContent="Site listesi yüklenemedi: "+err.message;}));}
+function watchAdminChats(){const root=$("allChats");const q=query(collection(db,"chats"),orderBy("updatedAt","desc"));stops.push(onSnapshot(q,s=>{root.innerHTML=s.empty?'<p class="muted">Henüz canlı sohbet yok.</p>':"";s.forEach(d=>{const c=d.data(),b=document.createElement("button");b.className="ticket";b.style.width="100%";b.style.textAlign="left";const h=document.createElement("h3");h.textContent=c.email||"Kullanıcı";const p=document.createElement("p");p.textContent=(c.siteId||"")+" · "+d.id.slice(0,8);b.append(h,p);b.onclick=()=>{selectedAdminChatId=d.id;watchAdminMessages(d.id)};root.append(b)});},err=>{root.textContent="Canlı sohbetler yüklenemedi: "+err.message;}));}
 function watchAdminMessages(id){if(window.adminMessageStop)window.adminMessageStop();const q=query(collection(db,"chats",id,"messages"),orderBy("createdAt","asc"));window.adminMessageStop=onSnapshot(q,s=>{const root=$("adminChatMessages");root.innerHTML="";s.forEach(d=>{const m=d.data(),b=document.createElement("div");b.className="bubble"+(m.uid===currentUser.uid?" mine":"");b.textContent=m.text;root.append(b)});root.scrollTop=root.scrollHeight})}
 function watchUserMessages(){if(window.userMessageStop)window.userMessageStop();const q=query(collection(db,"chats",activeChatId,"messages"),orderBy("createdAt","asc"));window.userMessageStop=onSnapshot(q,s=>{const root=$("chatMessages");root.innerHTML="";s.forEach(d=>{const m=d.data(),b=document.createElement("div");b.className="bubble"+(m.uid===currentUser.uid?" mine":"");b.textContent=m.text;root.append(b)});root.scrollTop=root.scrollHeight})}
