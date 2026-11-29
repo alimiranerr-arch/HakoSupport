@@ -19,6 +19,7 @@ jobs:
           node --check app.js
           node --check helpy.js
           node --check forum.js
+          node --check community.js
           node --check verify.js
       - name: Install Functions dependencies
         run: npm --prefix functions install --no-audit --no-fund
