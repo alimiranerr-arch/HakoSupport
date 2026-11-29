@@ -1,31 +1,101 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFirestore,doc,getDoc,collection,addDoc,query,orderBy,limit,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getFirestore,doc,getDoc,collection,addDoc,query,orderBy,limit,onSnapshot,serverTimestamp,updateDoc,getDocs,where,collectionGroup} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import {firebaseConfig} from "./firebase-config.js";
 const app=initializeApp(firebaseConfig,"hako-community-forum"),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 const OWNER="alimiranerr@gmail.com";
 const categories=[["Genel Sohbet","Toplulukla tanış, gündemden konuş."],["OCTOPUS AquaWorld","Okyanus oyunu, skorlar ve güncellemeler."],["Matematik Macerası","Matematik oyunu ve öğrenme deneyimi."],["Teknik Destek","Sorunları anlat, çözüm bul."],["Fikir ve Öneriler","Yeni özellikler ve geliştirme fikirleri."],["Duyurular","Hako projelerinden haberler."]];
-let user=null,approved=false,topics=[],activeTopic=null,stopTopics=null;
+let user=null,approved=false,topics=[],activeTopic=null,stopTopics=null,isOwner=false,moderatorPermissions={};
 function show(id){$(id).classList.remove("hidden")}function hide(id){$(id).classList.add("hidden")}
 function date(v){return v?.toDate?v.toDate().toLocaleString("tr-TR"):"Az önce"}
 function categoryIcon(name){return ""}
-function setAuthUI(){ $("loginOpen").classList.toggle("hidden",approved);$("signedIn").classList.toggle("hidden",!approved);$("logout").classList.toggle("hidden",!approved);$("signedIn").textContent=approved?(user.displayName||user.email||"Üye"):""}
+function setAuthUI(){ $("loginOpen").classList.toggle("hidden",approved);$("signedIn").classList.toggle("hidden",!approved);$("logout").classList.toggle("hidden",!approved);$("signedIn").textContent=approved?(user.displayName||user.email||"Profil"):"";if(approved)ensureProfileMenu(); }
+function can(permission){return isOwner||moderatorPermissions?.[permission]===true}
+async function writeAudit(action,details={}){if(!user)return;await addDoc(collection(db,"auditLogs"),{action,actorUid:user.uid,actorEmail:user.email||"",details,createdAt:serverTimestamp()})}
+function ensureProfileMenu(){
+ if($("profileMenu"))return;
+ const menu=document.createElement("section");menu.id="profileMenu";menu.className="profile-menu hidden";
+ menu.innerHTML='<div class="profile-menu-head"><strong id="profileName"></strong><small id="profileEmail"></small></div><div id="profileStats" class="profile-stats">İstatistikler yükleniyor…</div><button id="profileAdminOpen" class="primary full hidden" type="button">Yönetim paneli</button>';
+ document.querySelector(".forum-top").append(menu);
+ $("signedIn").setAttribute("aria-haspopup","true");$("signedIn").setAttribute("aria-expanded","false");
+ $("signedIn").onclick=async()=>{menu.classList.toggle("hidden");$("signedIn").setAttribute("aria-expanded",String(!menu.classList.contains("hidden")));if(!menu.classList.contains("hidden"))await loadProfileStats()};
+ $("profileAdminOpen").onclick=()=>{menu.classList.add("hidden");openAdminPanel()};
+ $("profileName").textContent=user.displayName||user.email?.split("@")[0]||"Hako üyesi";$("profileEmail").textContent=user.email||"";
+ $("profileAdminOpen").classList.toggle("hidden",!isOwner);
+}
+async function loadProfileStats(){
+ $("profileStats").textContent="İstatistikler yükleniyor…";
+ try{
+  const [ownTopics,ownReplies]=await Promise.all([
+   getDocs(query(collection(db,"forumTopics"),where("authorUid","==",user.uid))),
+   getDocs(query(collectionGroup(db,"replies"),where("authorUid","==",user.uid)))
+  ]);
+  $("profileStats").innerHTML='<div><b>'+ownTopics.size+'</b><span>Açılan konu</span></div><div><b>'+ownReplies.size+'</b><span>Yazılan yanıt</span></div>';
+ }catch(e){$("profileStats").textContent="İstatistikler alınamadı: "+e.message}
+}
+const permissionLabels={manageTopics:"Konuları gizleme",manageReplies:"Yanıtları gizleme",viewReports:"Raporları görüntüleme",manageAnnouncements:"Duyuruları yönetme"};
+function openAdminPanel(){
+ if(!isOwner)return;
+ let modal=$("adminPanelModal");
+ if(!modal){
+  modal=document.createElement("div");modal.id="adminPanelModal";modal.className="modal";
+  modal.innerHTML='<section class="dialog admin-dialog"><button class="x" id="adminPanelClose">×</button><span class="eyebrow">HAKO YÖNETİM</span><h2>Topluluk yönetimi</h2><div id="adminStats" class="admin-stats">İstatistikler yükleniyor…</div><h3>Üyeler ve moderatör yetkileri</h3><div id="adminUsers">Yükleniyor…</div><h3>İşlem günlüğü</h3><div id="adminAudit">Yükleniyor…</div></section>';
+  document.body.append(modal);$("adminPanelClose").onclick=()=>modal.classList.add("hidden");
+ }
+ modal.classList.remove("hidden");loadAdminPanel();
+}
+async function loadAdminPanel(){
+ const usersRoot=$("adminUsers"),auditRoot=$("adminAudit");
+ usersRoot.textContent="Üyeler yükleniyor…";auditRoot.textContent="İşlem kayıtları yükleniyor…";
+ try{
+  const [usersSnap,topicsSnap]=await Promise.all([getDocs(collection(db,"users")),getDocs(collection(db,"forumTopics"))]);
+  $("adminStats").innerHTML='<div><b>'+usersSnap.size+'</b><span>Kayıtlı üye</span></div><div><b>'+topicsSnap.size+'</b><span>Toplam konu</span></div>';
+  usersRoot.replaceChildren();
+  usersSnap.forEach(s=>{
+   const d=s.data(),uid=s.id,row=document.createElement("article");row.className="admin-user";
+   const heading=document.createElement("strong");heading.textContent=d.email||uid;
+   const status=document.createElement("small");status.textContent="Durum: "+(d.status||"bilinmiyor")+(d.isModerator?" · Moderatör":"");
+   row.append(heading,status);
+   const isSelf=uid===user.uid;
+   if(!isSelf){
+    const modLabel=document.createElement("label");modLabel.className="admin-mod-toggle";
+    const mod=document.createElement("input");mod.type="checkbox";mod.checked=d.isModerator===true;
+    modLabel.append(mod,document.createTextNode(" Moderatör"));
+    const perms=document.createElement("div");perms.className="admin-permissions";
+    Object.entries(permissionLabels).forEach(([key,label])=>{const l=document.createElement("label"),cb=document.createElement("input");cb.type="checkbox";cb.checked=d.moderatorPermissions?.[key]===true;cb.disabled=!mod.checked;l.append(cb,document.createTextNode(label));perms.append(l);mod.addEventListener("change",()=>cb.disabled=!mod.checked)});
+    const save=document.createElement("button");save.type="button";save.className="primary";save.textContent="Yetkileri kaydet";
+    save.onclick=async()=>{save.disabled=true;try{const checks=[...perms.querySelectorAll("input")];const keys=Object.keys(permissionLabels);const next={};keys.forEach((k,i)=>next[k]=mod.checked&&checks[i].checked);await updateDoc(doc(db,"users",uid),{isModerator:mod.checked,moderatorPermissions:next,moderatorUpdatedAt:serverTimestamp(),moderatorUpdatedBy:user.uid});await writeAudit("moderator-role-updated",{targetUid:uid,email:d.email||"",isModerator:mod.checked,permissions:next});status.textContent="Yetkiler kaydedildi."; }catch(e){status.textContent="Kaydedilemedi: "+e.message}finally{save.disabled=false}};
+    row.append(modLabel,perms,save);
+    const ban=document.createElement("button");ban.type="button";ban.className="danger";ban.textContent=d.status==="banned"?"Yasağı kaldır":"Kullanıcıyı banla";
+    ban.onclick=async()=>{ban.disabled=true;try{if(d.status==="banned"){await updateDoc(doc(db,"users",uid),{status:d.statusBeforeBan||"approved",bannedAt:null,bannedBy:null,statusBeforeBan:null});await writeAudit("user-unbanned",{targetUid:uid,email:d.email||""});}else{await updateDoc(doc(db,"users",uid),{status:"banned",statusBeforeBan:d.status||"pending",bannedAt:serverTimestamp(),bannedBy:user.uid});await writeAudit("user-banned",{targetUid:uid,email:d.email||""});}await loadAdminPanel()}catch(e){status.textContent="İşlem başarısız: "+e.message;ban.disabled=false}};
+    row.append(ban);
+   }
+   usersRoot.append(row);
+  });
+ }catch(e){usersRoot.textContent="Üyeler yüklenemedi: "+e.message}
+ try{
+  const logs=await getDocs(query(collection(db,"auditLogs"),orderBy("createdAt","desc"),limit(100)));
+  auditRoot.replaceChildren();
+  if(logs.empty)auditRoot.textContent="Henüz işlem kaydı yok.";
+  logs.forEach(s=>{const d=s.data(),item=document.createElement("article");item.className="audit-item";const title=document.createElement("strong");title.textContent=d.action||"İşlem";const meta=document.createElement("small");meta.textContent=(d.actorEmail||d.actorUid||"Bilinmeyen")+" · "+date(d.createdAt);const detail=document.createElement("p");detail.textContent=JSON.stringify(d.details||{});item.append(title,meta,detail);auditRoot.append(item)});
+ }catch(e){auditRoot.textContent="İşlem günlüğü okunamadı: "+e.message}
+}
 function renderCategories(){
  const grid=$("categoryGrid"),sel=$("topicCategory");grid.replaceChildren();sel.replaceChildren();
  categories.forEach(([name,desc])=>{const card=document.createElement("article");card.className="category";const h=document.createElement("h3");h.textContent=name;const p=document.createElement("p");p.textContent=desc;card.append(h,p);card.onclick=()=>{const hit=topics.filter(t=>t.category===name);renderTopics(hit)};grid.append(card);const opt=document.createElement("option");opt.value=name;opt.textContent=name;sel.append(opt)});
 }
 function renderTopics(items=topics){
- const root=$("topicList");root.replaceChildren();if(!items.length){const p=document.createElement("p");p.className="muted";p.textContent="Bu bölümde henüz konu yok. İlk konuyu sen aç!";root.append(p);return}
- items.forEach(t=>{const card=document.createElement("article");card.className="topic";const content=document.createElement("div"),h=document.createElement("h3"),p=document.createElement("p");h.textContent=t.title;p.textContent=(t.authorName||"Hako üyesi")+" · "+(t.category||"Genel")+" · "+date(t.createdAt);content.append(h,p);const meta=document.createElement("div");meta.className="topic-meta";meta.textContent=(t.replyCount||0)+" yanıt";card.append(content,meta);card.onclick=()=>openThread(t);root.append(card)});
+ const root=$("topicList");root.replaceChildren();items=items.filter(t=>t.hidden!==true);if(!items.length){const p=document.createElement("p");p.className="muted";p.textContent="Bu bölümde henüz konu yok. İlk konuyu sen aç!";root.append(p);return}
+ items.forEach(t=>{const card=document.createElement("article");card.className="topic";const content=document.createElement("div"),h=document.createElement("h3"),p=document.createElement("p");h.textContent=t.title;p.textContent=(t.authorName||"Hako üyesi")+" · "+(t.category||"Genel")+" · "+date(t.createdAt);content.append(h,p);const meta=document.createElement("div");meta.className="topic-meta";meta.textContent=(t.replyCount||0)+" yanıt";card.append(content,meta);card.onclick=()=>openThread(t);if(can("manageTopics")){const hideBtn=document.createElement("button");hideBtn.type="button";hideBtn.className="moderate-btn";hideBtn.textContent="Konuyu gizle";hideBtn.onclick=async e=>{e.stopPropagation();try{await updateDoc(doc(db,"forumTopics",t.id),{hidden:true,moderatedAt:serverTimestamp(),moderatedBy:user.uid});await writeAudit("topic-hidden",{topicId:t.id,title:t.title})}catch(err){alert("İşlem başarısız: "+err.message)}};card.append(hideBtn)}root.append(card)});
 }
 function watchTopics(){if(stopTopics)stopTopics();stopTopics=onSnapshot(query(collection(db,"forumTopics"),orderBy("createdAt","desc"),limit(100)),snap=>{topics=snap.docs.map(d=>({id:d.id,...d.data()}));renderTopics()},err=>{$("topicList").textContent="Forum yüklenemedi: "+err.message})}
-async function checkApproval(u){if(!u||!u.emailVerified)return false;if((u.email||"").toLowerCase()===OWNER)return true;const snap=await getDoc(doc(db,"users",u.uid));return snap.exists()&&snap.data().status==="approved"}
+async function checkApproval(u){if(!u||!u.emailVerified)return false;if((u.email||"").toLowerCase()===OWNER)return true;const snap=await getDoc(doc(db,"users",u.uid));return snap.exists()&&snap.data().status==="approved"&&snap.data().status!=="banned"}
 $("loginOpen").onclick=()=>show("authModal");$("newTopic").onclick=$("newTopicHero").onclick=()=>{if(!approved){show("authModal");$("authMessage").textContent="Konu açmak için onaylı HakoSupport hesabınla giriş yap.";return}show("topicModal")};
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>hide(b.dataset.close));
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("authMessage").textContent="Giriş yapılıyor…";try{const cred=await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);await cred.user.reload();if(!await checkApproval(cred.user)){await signOut(auth);throw Error("Forum yazma izni için e-posta doğrulaması ve HakoSupport yönetici onayı gerekir.")}hide("authModal");$("authMessage").textContent=""}catch(err){$("authMessage").textContent=err.message}});
 $("logout").onclick=()=>signOut(auth);
 $("topicForm").addEventListener("submit",async e=>{e.preventDefault();if(!approved)return;const title=$("topicTitle").value.trim(),body=$("topicBody").value.trim();try{await addDoc(collection(db,"forumTopics"),{title,body,category:$("topicCategory").value,authorUid:user.uid,authorName:user.displayName||user.email.split("@")[0],replyCount:0,pinned:false,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});$("topicForm").reset();hide("topicModal");$("topicMessage").textContent="Konu yayınlandı."}catch(err){$("topicMessage").textContent="Konu gönderilemedi: "+err.message}});
-async function openThread(t){activeTopic=t;$("threadContent").replaceChildren();const h=document.createElement("h2");h.textContent=t.title;const meta=document.createElement("p");meta.className="muted";meta.textContent=t.category+" · "+(t.authorName||"Hako üyesi")+" · "+date(t.createdAt);const body=document.createElement("div");body.className="thread-body";body.textContent=t.body;$("threadContent").append(h,meta,body);const replies=document.createElement("div");replies.id="threadReplies";replies.textContent="Yanıtlar yükleniyor…";$("threadContent").append(replies);show("threadModal");onSnapshot(query(collection(db,"forumTopics",t.id,"replies"),orderBy("createdAt","asc")),snap=>{replies.replaceChildren();if(snap.empty){replies.textContent="Henüz yanıt yok."}snap.forEach(d=>{const x=d.data(),r=document.createElement("article");r.className="reply";const b=document.createElement("b"),p=document.createElement("p"),sm=document.createElement("small");b.textContent=x.authorName||"Üye";p.textContent=x.body;sm.textContent=date(x.createdAt);r.append(b,p,sm);replies.append(r)})});$("replyForm").classList.toggle("hidden",!approved);$("replyMessage").textContent=approved?"":"Yanıt yazmak için giriş yapıp onaylı olmalısın."}
+async function openThread(t){activeTopic=t;$("threadContent").replaceChildren();const h=document.createElement("h2");h.textContent=t.title;const meta=document.createElement("p");meta.className="muted";meta.textContent=t.category+" · "+(t.authorName||"Hako üyesi")+" · "+date(t.createdAt);const body=document.createElement("div");body.className="thread-body";body.textContent=t.body;$("threadContent").append(h,meta,body);const replies=document.createElement("div");replies.id="threadReplies";replies.textContent="Yanıtlar yükleniyor…";$("threadContent").append(replies);show("threadModal");onSnapshot(query(collection(db,"forumTopics",t.id,"replies"),orderBy("createdAt","asc")),snap=>{replies.replaceChildren();if(snap.empty){replies.textContent="Henüz yanıt yok."}snap.forEach(d=>{const x=d.data(),r=document.createElement("article");r.className="reply";const b=document.createElement("b"),p=document.createElement("p"),sm=document.createElement("small");b.textContent=x.authorName||"Üye";p.textContent=x.body;sm.textContent=date(x.createdAt);r.append(b,p,sm);if(can("manageReplies")){const hb=document.createElement("button");hb.type="button";hb.className="moderate-btn";hb.textContent="Yanıtı gizle";hb.onclick=async()=>{try{await updateDoc(doc(db,"forumTopics",t.id,"replies",d.id),{hidden:true,moderatedAt:serverTimestamp(),moderatedBy:user.uid});await writeAudit("reply-hidden",{topicId:t.id,replyId:d.id})}catch(e){alert("İşlem başarısız: "+e.message)}};r.append(hb)}replies.append(r)})});$("replyForm").classList.toggle("hidden",!approved);$("replyMessage").textContent=approved?"":"Yanıt yazmak için giriş yapıp onaylı olmalısın."}
 $("replyForm").addEventListener("submit",async e=>{e.preventDefault();if(!approved||!activeTopic)return;const body=$("replyBody").value.trim();try{await addDoc(collection(db,"forumTopics",activeTopic.id,"replies"),{body,authorUid:user.uid,authorName:user.displayName||user.email.split("@")[0],createdAt:serverTimestamp()});$("replyBody").value="";$("replyMessage").textContent="Yanıtın eklendi."}catch(err){$("replyMessage").textContent="Yanıt gönderilemedi: "+err.message}});
-onAuthStateChanged(auth,async u=>{user=u;try{approved=await checkApproval(u)}catch{approved=false}setAuthUI();const guest=$("guestNotice");if(guest)guest.classList.toggle("hidden",!!approved)});
+onAuthStateChanged(auth,async u=>{user=u;isOwner=!!u&&(u.email||"").toLowerCase()===OWNER&&u.emailVerified;moderatorPermissions={};try{approved=await checkApproval(u);if(u&&!isOwner){const us=await getDoc(doc(db,"users",u.uid));moderatorPermissions=us.exists()&&us.data().isModerator?us.data().moderatorPermissions||{}:{}}}catch{approved=false}setAuthUI();renderTopics();const guest=$("guestNotice");if(guest)guest.classList.toggle("hidden",!!approved)});
 renderCategories();watchTopics();
