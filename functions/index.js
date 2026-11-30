@@ -601,7 +601,10 @@ exports.submitAquaWorldError = onCall({maxInstances:5}, async request => {
   const description=String(d.description||"").trim(), stack=String(d.stack||"").slice(0,2500);
   if(!/^[A-Z0-9:_-]{3,40}$/.test(code)||!title||title.length>160||description.length<10||description.length>4000)
     throw new HttpsError("invalid-argument","Hata kodu, başlık veya analiz açıklaması geçersiz.");
-  const uid=request.auth.uid, rateRef=db.doc("aquaWorldErrorRateLimits/"+uid), now=Date.now();
+  const uid=request.auth.uid;
+  const linkedSupport=await db.collection("users").where("mainUid","==",uid).limit(1).get();
+  if(!linkedSupport.empty && linkedSupport.docs[0].data().status==="banned") throw new HttpsError("permission-denied","HakoSupport hesabın engellendiği için bu işlem yapılamaz.");
+  const rateRef=db.doc("aquaWorldErrorRateLimits/"+uid), now=Date.now();
   await db.runTransaction(async tx=>{
     const snap=await tx.get(rateRef),old=snap.exists?snap.data():{};
     const active=old.windowStart&&now-old.windowStart<60*60*1000,count=active?(Number(old.count)||0):0;
