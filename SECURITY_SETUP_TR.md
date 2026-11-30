@@ -1,28 +1,26 @@
-# HakoSupport Security — Turnstile
+# HakoSupport Security — Cloudflare Turnstile
 
-Bu klasör, HakoSupport ve ORVEX için ortak Cloudflare Turnstile doğrulama servisini içerir.
+## Şu anki entegrasyon
 
-## Güvenlik modeli
+- Turnstile widget'ı için hostname: `alimiranerr-arch.github.io`.
+- Widget modu: **Managed**.
+- Public Site Key, `app.js` içindeki `TURNSTILE_SITE_KEY` sabitinde kullanılır. Site Key gizli değildir.
+- HakoSupport arayüzünde doğrulama şu işlemlerden önce istenir: hesap girişi/kayıt, hata bildirimi, yeni destek talebi ve canlı sohbet başlatma.
+- Tarayıcıdaki token, `https://hako-security.alimiranerr.workers.dev/verify` adresine gönderilir.
+- Worker, token'ı Cloudflare Siteverify servisine sunucu tarafından doğrulatır ve hostname'in `alimiranerr-arch.github.io` olduğunu kontrol eder.
+- ORVEX Form Studio ve ORVEX Clips bu sürümde yerel prototiptir; form gönderimi veya sunucuya video yükleme yapmadıkları için bu CAPTCHA akışına dahil değildir.
 
-- Turnstile site key tarayıcıda kullanılabilir; secret key yalnızca Cloudflare Worker Secret olarak tutulur.
-- Tarayıcıdan gelen token, bu Worker'ın `/verify` uç noktasına gönderilir.
-- Worker token'ı Cloudflare Siteverify API'sine sunucu tarafında doğrulatır.
-- Başarı için hem `success=true` hem beklenen hostname kontrol edilir.
-- Bilinmeyen origin, eksik token, yanlış hostname veya doğrulama servisi hatası reddedilir.
-- Site key veya secret key kaynak koda, GitHub deposuna ya da istemci JavaScript'ine yazılmaz.
+## Gerekli Cloudflare adımları
 
-## Cloudflare kurulumu
+1. Cloudflare Dashboard → **Workers & Pages** bölümünden `hako-security` Worker'ını oluştur / GitHub deposuna bağla.
+2. Kaynak klasörü olarak `security-worker` klasörünü kullan. Bu klasördeki `wrangler.toml` dosyası Worker adını `hako-security` olarak ayarlar.
+3. Worker'ı deploy et. Yerel Wrangler kullanıyorsan terminalde `security-worker` klasörüne girip `npx wrangler deploy` çalıştır.
+4. Worker → **Settings → Variables and Secrets** bölümünde `TURNSTILE_SECRET_KEY` adlı bir **Secret** oluştur ve Turnstile panelinden aldığın Secret Key değerini buraya yapıştır. Bu anahtar GitHub'a veya tarayıcı koduna yazılmaz.
+5. Worker'ı yeniden deploy et / değişiklikleri kaydet.
+6. HakoSupport'u açıp giriş/kayıt, hata bildirimi, destek talebi ve canlı sohbet başlatma alanlarının her birinde doğrulamayı dene.
 
-1. Cloudflare Dashboard → Turnstile → Add widget.
-2. Widget hostname olarak `alimiranerr-arch.github.io` ekle.
-3. Site key'i güvenli biçimde ön yüzdeki yapılandırmaya aktar; bu anahtar gizli değildir.
-4. Widget'ın **secret key** değerini Worker → Settings → Variables and Secrets → Add → Secret altında `TURNSTILE_SECRET_KEY` adıyla kaydet.
-5. `hako-security` Worker'ını bu klasörden deploy et (`npx wrangler deploy`).
-6. Beklenen doğrulama adresi: `https://hako-security.<hesap-alt-alan-adı>.workers.dev/verify`.
-7. Ön yüz entegrasyonunda her formun Turnstile token'ı alınmalı ve bu adrese gönderilmeli; yalnızca `{ok:true}` yanıtında formun asıl gönderim fonksiyonu çağrılmalıdır.
+## Önemli güvenlik sınırları
 
-## Önemli
+Bu entegrasyon token'ı sunucu tarafında doğrular; ancak mevcut Firebase yazma işlemleri doğrulamadan sonra yine tarayıcıdan Firebase'e yapılır. Bu nedenle CAPTCHA, normal arayüzde botlara karşı ek bir engeldir; tek başına doğrudan Firebase çağrılarını engelleyen kesin bir veri tabanı güvenlik kuralı değildir. Daha güçlü zorunlu koruma için hassas yazma işlemlerinin sunucu tarafında da doğrulanması veya Worker üzerinden yürütülmesi gerekir.
 
-Bu Worker tek başına formlara CAPTCHA eklemez. Canlı koruma için Cloudflare widget site key'i ve Worker secret key'i tanımlanmalı, ardından HakoSupport ve ORVEX formları bu doğrulama akışına bağlanmalıdır. Anahtarlar henüz bu depoda bulunmadığı için entegrasyon güvenli biçimde kapalı tutulur; doğrulama yapılandırılmadığında işlem başarısız olmalıdır (fail closed).
-
-Turnstile tek savunma katmanı değildir. Firestore Security Rules, Firebase Authentication, dosya türü/boyutu doğrulaması ve sunucu tarafı rate limiting ayrıca korunmalıdır.
+Firestore Security Rules, Firebase Authentication, dosya türü/boyutu kontrolleri ve rate limiting ayrı güvenlik katmanları olarak korunmalıdır. Worker henüz deploy edilmediyse veya `TURNSTILE_SECRET_KEY` eklenmediyse doğrulama başarısız olur; formlar güvenlik kontrolünü atlayarak gönderilmez.
