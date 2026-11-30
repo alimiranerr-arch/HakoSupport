@@ -19,6 +19,10 @@ jobs:
           node --check app.js
           node --check helpy.js
           node --check verify.js
+          node --check orvex/orvex.js
+          node --check orvex/social.js
+          node --check orvex/clips.js
+          node --check orvex/videos.js
       - name: Install Functions dependencies
         run: npm --prefix functions install --no-audit --no-fund
       - name: Check Functions JavaScript syntax
