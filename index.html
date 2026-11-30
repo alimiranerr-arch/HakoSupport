@@ -16,6 +16,7 @@
       <div id="siteField" class="hidden"><label>Görünen ad<input id="signupDisplayName" maxlength="40" placeholder="Toplulukta görünecek adın"></label><label>Profil açıklaması<textarea id="signupProfileDescription" maxlength="240" rows="2" placeholder="Kendinden kısaca bahset (isteğe bağlı)"></textarea></label><label>Profil fotoğrafı (isteğe bağlı)<input id="signupProfileImage" type="file" accept="image/png,image/jpeg,image/webp"></label><label>Destek talebi hangi proje için?<select id="siteSelect"><option value="matematiksite">MatematikSİTE</option></select></label><label>Hangi projelerde hesabın var? (İsteğe bağlı)</label><div id="registeredSites" class="site-checks"></div><p class="tiny">Rütben ilk aşamada Kullanıcı, ünvanın boş olur. Rütbe ve ünvan yönetici tarafından düzenlenir.</p></div>
       <label>E-posta adresi<input id="email" type="email" autocomplete="email" required placeholder="ornek@gmail.com"></label>
       <label>Şifre<input id="password" type="password" minlength="6" autocomplete="current-password" required placeholder="En az 6 karakter"></label>
+      <div id="authTurnstile" class="turnstile-box" aria-label="Güvenlik doğrulaması"></div>
       <button class="btn primary full" id="authSubmit">Giriş yap</button>
     </form><p id="authMessage" class="message" aria-live="polite"></p>
     <p class="tiny">HakoSupport hesabın diğer Hako projelerinden bağımsızdır. Proje üyeliklerini yalnızca profil bilgisi olarak belirtebilirsin. E-posta doğrulaması gerekir.</p>
@@ -24,7 +25,7 @@
   <section id="pendingView" class="panel auth-panel hidden"><div class="eyebrow">BAŞVURU DURUMU</div><h1>Başvurun inceleniyor</h1><p id="pendingText" class="muted">Başvurun yönetici onayı bekliyor.</p><button id="resendVerificationBtn" class="btn primary full" type="button">Doğrulama e-postasını tekrar gönder</button><p id="verificationMessage" class="message" aria-live="polite"></p><button id="refreshStatusBtn" class="btn secondary full" type="button">Durumu yenile</button></section>
   <section id="appView" class="hidden">
     <div class="hero"><div><div class="eyebrow">HAKO SUPPORT</div><h1>Merhaba</h1><p>Bir destek talebi oluştur veya ekibimizle iletişime geç.</p></div></div>
-    <section class="panel"><h2>Hata / güvenlik açığı bildir</h2><p class="muted">Bulduğun hatayı HakoSupport ekibine gönder. İnceleme sonrası önem seviyesi ve altın ödülü yönetici tarafından belirlenir.</p><form id="bugReportForm"><label>Başlık<input id="bugTitle" maxlength="120" required placeholder="Bulduğun sorunu kısaca yaz"></label><label>Hata kodu (varsa)<input id="bugErrorCode" maxlength="40" placeholder="Örn. CODE:0102"></label><label>Detaylı açıklama<textarea id="bugDescription" rows="5" maxlength="4000" minlength="20" required placeholder="Sorunun nasıl oluştuğunu ve ne olduğunu anlat. Şifre veya kişisel veri ekleme."></textarea></label><button class="btn primary" type="submit">Hata bildir</button></form><p id="bugReportMessage" class="message" aria-live="polite"></p></section>
+    <section class="panel"><h2>Hata / güvenlik açığı bildir</h2><p class="muted">Bulduğun hatayı HakoSupport ekibine gönder. İnceleme sonrası önem seviyesi ve altın ödülü yönetici tarafından belirlenir.</p><form id="bugReportForm"><label>Başlık<input id="bugTitle" maxlength="120" required placeholder="Bulduğun sorunu kısaca yaz"></label><label>Hata kodu (varsa)<input id="bugErrorCode" maxlength="40" placeholder="Örn. CODE:0102"></label><label>Detaylı açıklama<textarea id="bugDescription" rows="5" maxlength="4000" minlength="20" required placeholder="Sorunun nasıl oluştuğunu ve ne olduğunu anlat. Şifre veya kişisel veri ekleme."></textarea></label><div id="bugTurnstile" class="turnstile-box" aria-label="Güvenlik doğrulaması"></div><button class="btn primary" type="submit">Hata bildir</button></form><p id="bugReportMessage" class="message" aria-live="polite"></p></section>
     <section class="panel"><h2>Yayınlanan hata bildirimleri</h2><p class="muted">Yönetici tarafından incelenip yayınlanan güvenli hata özetleri ve verilen ödüller.</p><div id="publishedBugReports" class="ticket-list"><p class="muted">Yayınlar yükleniyor...</p></div></section>
     <section class="panel support-center">
       <div class="section-head"><div><div class="eyebrow">YARDIM VE İLETİŞİM</div><h2>Destek Merkezi</h2></div><span class="pill">Tek noktadan destek</span></div>
@@ -35,9 +36,10 @@
           <label>Başlık<input id="subject" maxlength="100" required placeholder="Sorununu kısaca anlat"></label>
           <label>Açıklama<textarea id="description" rows="5" maxlength="4000" required placeholder="Neler olduğunu anlat..."></textarea></label>
           <label>Görsel ekle (isteğe bağlı, PNG/JPEG/GIF/WebP · en fazla 5 MB)<input id="ticketAttachment" type="file" accept="image/png,image/jpeg,image/gif,image/webp"></label>
+          <div id="ticketTurnstile" class="turnstile-box" aria-label="Güvenlik doğrulaması"></div>
           <button class="btn primary full">Talep gönder</button>
         </form><p id="ticketMessage" class="message"></p></section>
-        <section><h3>Canlı destek</h3><p class="muted">Bir destek konuşması başlat. Destek ekibi yanıt verdiğinde mesajlar burada görünür.</p><button id="startChatBtn" class="btn secondary full">Canlı sohbet başlat</button><div id="chatBox" class="chat hidden"><div id="chatMessages" class="chat-messages"></div><form id="chatForm" class="chat-form"><input id="chatInput" maxlength="2000" placeholder="Mesajını yaz..." required><button class="btn primary">Gönder</button></form></div><p id="chatMessage" class="message"></p></section>
+        <section><h3>Canlı destek</h3><p class="muted">Bir destek konuşması başlat. Destek ekibi yanıt verdiğinde mesajlar burada görünür.</p><div id="chatTurnstile" class="turnstile-box" aria-label="Güvenlik doğrulaması"></div><button id="startChatBtn" class="btn secondary full">Canlı sohbet başlat</button><div id="chatBox" class="chat hidden"><div id="chatMessages" class="chat-messages"></div><form id="chatForm" class="chat-form"><input id="chatInput" maxlength="2000" placeholder="Mesajını yaz..." required><button class="btn primary">Gönder</button></form></div><p id="chatMessage" class="message"></p></section>
       </div>
       <div class="support-history"><div class="section-head"><h3>Destek taleplerim</h3><span class="pill">Hesabına özel</span></div><div id="myTickets" class="ticket-list"><p class="muted">Talepler yükleniyor...</p></div></div>
     </section>
@@ -65,6 +67,7 @@
 </main>
 <footer>© Hako Support · Matematik Macerası'ndan bağımsız destek platformu</footer>
 <script src="media-config.js"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script type="module" src="app.js"></script>
 <script type="module" src="helpy.js"></script>
 </body></html>
