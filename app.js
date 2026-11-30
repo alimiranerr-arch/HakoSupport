@@ -56,7 +56,20 @@ function appendBanButton(container,uid,email){
 const EMAIL_ACTION_SETTINGS={url:"https://alimiranerr-arch.github.io/HakoSupport/?emailVerified=1",handleCodeInApp:false};
 const TURNSTILE_SITE_KEY="0x4AAAAAAGZ3X_U1H_sXM3HG";
 const TURNSTILE_VERIFY_URL="https://hako-security.alimiranerr.workers.dev/verify";
+const TURNSTILE_PASS_KEY="hako_turnstile_pass_until_v1";
+const TURNSTILE_PASS_MS=30*60*1000;
 const turnstileWidgetIds=new Map();
+function hasRecentTurnstilePass(){
+  try{
+    const until=Number(localStorage.getItem(TURNSTILE_PASS_KEY)||0);
+    if(until>Date.now())return true;
+    localStorage.removeItem(TURNSTILE_PASS_KEY);
+  }catch{}
+  return false;
+}
+function rememberTurnstilePass(){
+  try{localStorage.setItem(TURNSTILE_PASS_KEY,String(Date.now()+TURNSTILE_PASS_MS));}catch{}
+}
 function waitForTurnstile(){
   if(window.turnstile)return Promise.resolve();
   return new Promise((resolve,reject)=>{
@@ -68,6 +81,7 @@ function waitForTurnstile(){
   });
 }
 async function requireTurnstile(containerId,messageId){
+  if(hasRecentTurnstilePass())return true;
   let widgetId=turnstileWidgetIds.get(containerId);
   try{
     await waitForTurnstile();
@@ -97,6 +111,7 @@ async function requireTurnstile(containerId,messageId){
     });
     const result=await response.json().catch(()=>({}));
     if(!response.ok||result.ok!==true)throw new Error(result.error||"Doğrulama reddedildi.");
+    rememberTurnstilePass();
     window.turnstile.reset(widgetId);
     return true;
   }catch(error){
