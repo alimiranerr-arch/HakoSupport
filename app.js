@@ -222,7 +222,7 @@ $("refreshStatusBtn").onclick=async()=>{
           location.reload();
           return;
         }
-        setMsg("verificationMessage","E-posta doğrulaması henüz tamamlanmamış. Gelen kutundaki en son bağlantıyı aç veya 60 saniyelik sayaç bittikten sonra yeni bağlantı iste.");
+        setMsg("verificationMessage","E-posta doğrulaması henüz tamamlanmamış. Gelen kutundaki en son bağlantıyı aç veya 30 dakikalık sayaç bittikten sonra yeni bağlantı iste.");
       }
     }else{
       setMsg("verificationMessage","Oturum bulunamadı. Sayfayı yenileyip tekrar giriş yap.");
