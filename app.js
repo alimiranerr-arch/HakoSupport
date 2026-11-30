@@ -168,7 +168,8 @@ $("authForm").addEventListener("submit",async e=>{
       await setDoc(doc(db,"publicProfiles",cred.user.uid),{uid:cred.user.uid,displayName,description,title:"",rank:"Kullanıcı",avatarUrl:avatarData?"":avatarUrl,avatarData,avatarFingerprint:avatarFingerprint||"asset:generic",isModerator:false,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
       if(mainIdentity){await completeMainLink({linkId:mainIdentity.linkId});mainIdentity=null;}
       await sendEmailVerification(cred.user,EMAIL_ACTION_SETTINGS);
-      setMsg("authMessage","Doğrulama bağlantısını e-postana gönderdik. Bu sayfada kal; bağlantıya tıkladıktan sonra Durumu yenile butonunu kullan. Başvurun ayrıca yönetici onayı bekleyecek.");
+      startVerificationCooldown(1800,cred.user.uid);
+      setMsg("authMessage","Doğrulama bağlantısını e-postana gönderdik. 30 dakika boyunca yeni bağlantı isteyemezsin. Bu sayfada kal; bağlantıya tıkladıktan sonra Durumu yenile butonunu kullan. Başvurun ayrıca yönetici onayı bekleyecek.");
     }else {
       const cred=await signInWithEmailAndPassword(auth,email,password);
       await cred.user.reload();
@@ -181,7 +182,7 @@ $("authForm").addEventListener("submit",async e=>{
 });
 $("logoutBtn").onclick=()=>signOut(auth);
 let verificationCooldownTimer=null;
-const verificationCooldownKey=()=> "hako_verification_resend_until_"+(currentUser?.uid||"");
+const verificationCooldownKey=(uid=currentUser?.uid)=> "hako_verification_resend_until_"+(uid||"");
 function updateVerificationCooldown(){
   const button=$("resendVerificationBtn");
   if(!button)return;
@@ -197,9 +198,10 @@ function updateVerificationCooldown(){
     localStorage.removeItem(verificationCooldownKey());
   }
 }
-function startVerificationCooldown(seconds=60){
-  localStorage.setItem(verificationCooldownKey(),String(Date.now()+seconds*1000));
-  updateVerificationCooldown();
+function startVerificationCooldown(seconds=1800,uid=currentUser?.uid){
+  if(!uid)return;
+  localStorage.setItem(verificationCooldownKey(uid),String(Date.now()+seconds*1000));
+  if(currentUser?.uid===uid)updateVerificationCooldown();
   if(verificationCooldownTimer)clearInterval(verificationCooldownTimer);
   verificationCooldownTimer=setInterval(updateVerificationCooldown,1000);
 }
@@ -243,10 +245,10 @@ $("resendVerificationBtn").onclick=async()=>{
       return;
     }
     await sendEmailVerification(currentUser,EMAIL_ACTION_SETTINGS);
-    startVerificationCooldown(60);
-    setMsg("verificationMessage","Yeni doğrulama e-postası gönderildi. Yalnızca en son gelen e-postadaki bağlantıya bir kez tıkla. Tekrar gönderme için 60 saniyelik sayaç başladı.");
+    startVerificationCooldown(1800);
+    setMsg("verificationMessage","Yeni doğrulama e-postası gönderildi. Yalnızca en son gelen e-postadaki bağlantıya bir kez tıkla. Tekrar gönderme için 30 dakikalık sayaç başladı.");
   }catch(err){
-    if(err.code==="auth/too-many-requests")startVerificationCooldown(60);
+    if(err.code==="auth/too-many-requests")startVerificationCooldown(1800);
     else button.disabled=false;
     setMsg("verificationMessage","E-posta gönderilemedi: "+(err.code||"")+" "+(err.message||"Bilinmeyen hata"),true);
   }
