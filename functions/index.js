@@ -43,14 +43,16 @@ function isAdmin(request) {
     request.auth?.token?.email_verified === true;
 }
 
-function safeDeviceInfo(value) {
+function safeDeviceInfo(value, fallbackUserAgent = "") {
   const d = value && typeof value === "object" ? value : {};
+  const ua = String(d.userAgent || fallbackUserAgent || "").slice(0, 400);
+  const platform = String(d.platform || (/Windows NT/i.test(ua) ? "Windows" : /Android/i.test(ua) ? "Android" : /iPhone|iPad|iPod/i.test(ua) ? "iOS" : /Mac OS X/i.test(ua) ? "macOS" : /Linux/i.test(ua) ? "Linux" : "Bilinmiyor")).slice(0, 80);
+  const browser = String(d.browser || (/Edg\\//.test(ua) ? "Edge" : /Chrome\\//.test(ua) ? "Chrome" : /Firefox\\//.test(ua) ? "Firefox" : /Safari\\//.test(ua) ? "Safari" : "Bilinmiyor")).slice(0, 40);
   return {
-    deviceType: String(d.deviceType || "Bilinmiyor").slice(0, 30),
-    platform: String(d.platform || "Bilinmiyor").slice(0, 80),
-    browser: String(d.browser || "Bilinmiyor").slice(0, 40),
+    deviceType: String(d.deviceType || (/Mobi|Android|iPhone|iPad/i.test(ua) ? "Mobil" : ua ? "Masaüstü" : "Bilinmiyor")).slice(0, 30),
+    platform, browser,
     language: String(d.language || "").slice(0, 20),
-    userAgent: String(d.userAgent || "").slice(0, 400)
+    userAgent: ua
   };
 }
 
@@ -545,7 +547,7 @@ exports.submitBugReport = onCall({maxInstances:5}, async request => {
     tx.set(rateRef,{windowStart:active?old.windowStart:now,count:count+1,updatedAt:FieldValue.serverTimestamp()});
   });
   const ref=db.collection("bugReports").doc();
-  await ref.create({title,description,errorCode:code,submittedBy:uid,submitterEmail:String(request.auth.token.email||""),deviceInfo:safeDeviceInfo(d.deviceInfo),mainUid:String(userSnap.data().mainUid),level:"unreviewed",rewardCoins:0,status:"review",createdAt:FieldValue.serverTimestamp(),updatedAt:FieldValue.serverTimestamp()});
+  await ref.create({title,description,errorCode:code,submittedBy:uid,submitterEmail:String(request.auth.token.email||""),deviceInfo:safeDeviceInfo(d.deviceInfo, request.rawRequest?.headers?.["user-agent"]),mainUid:String(userSnap.data().mainUid),level:"unreviewed",rewardCoins:0,status:"review",createdAt:FieldValue.serverTimestamp(),updatedAt:FieldValue.serverTimestamp()});
   return {ok:true,reportId:ref.id};
 });
 
@@ -607,7 +609,7 @@ exports.submitAquaWorldError = onCall({maxInstances:5}, async request => {
     tx.set(rateRef,{windowStart:active?old.windowStart:now,count:count+1,updatedAt:FieldValue.serverTimestamp()});
   });
   const ref=db.collection("aquaWorldReports").doc();
-  await ref.create({uid,email:String(request.auth.token.email||""),deviceInfo:safeDeviceInfo(d.deviceInfo),source:"OCTOPUS AquaWorld",errorCode:code,title,description,stack,status:"review",createdAt:FieldValue.serverTimestamp()});
+  await ref.create({uid,email:String(request.auth.token.email||""),deviceInfo:safeDeviceInfo(d.deviceInfo, request.rawRequest?.headers?.["user-agent"]),source:"OCTOPUS AquaWorld",errorCode:code,title,description,stack,status:"review",createdAt:FieldValue.serverTimestamp()});
   return {ok:true,reportId:ref.id};
 });
 
