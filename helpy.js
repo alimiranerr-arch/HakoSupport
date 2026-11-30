@@ -240,7 +240,7 @@ function buildWidget() {
     }
     button.disabled = true;
     try {
-      await submitHelpyQuotaRequest({ reason });
+      await submitHelpyQuotaRequest({ reason, deviceInfo: { deviceType: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "Mobil" : "Masaüstü", platform: navigator.userAgentData?.platform || navigator.platform || "Bilinmiyor", browser: /Edg\//.test(navigator.userAgent) ? "Edge" : /Chrome\//.test(navigator.userAgent) ? "Chrome" : /Firefox\//.test(navigator.userAgent) ? "Firefox" : /Safari\//.test(navigator.userAgent) ? "Safari" : "Diğer", language: navigator.language || "", userAgent: navigator.userAgent || "" } });
       document.getElementById("helpyQuotaReason").value = "";
       document.getElementById("helpyQuotaForm").hidden = true;
       document.getElementById("helpyQuota").textContent = "Kota talebin yöneticiye gönderildi.";
