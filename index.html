@@ -6,14 +6,14 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="topbar"><div class="topbar-links"><a class="brand" href="./">Hako Support</a><a class="btn secondary" style="text-decoration:none" href="forum.html">Topluluk Forumu</a><a class="btn secondary" style="text-decoration:none" href="orvex/">ORVEX Form Studio</a><a class="btn secondary" style="text-decoration:none" href="error-codes.html">Hata Kodları</a></div><div id="userbar" class="hidden"><span id="userEmail"></span><button id="logoutBtn" class="btn ghost">Çıkış</button></div></header>
+<header class="topbar"><div class="topbar-links"><a class="brand" href="./">Hako Support</a><a class="btn secondary" style="text-decoration:none" href="orvex/">ORVEX Form Studio</a><a class="btn secondary" style="text-decoration:none" href="error-codes.html">Hata Kodları</a></div><div id="userbar" class="hidden"><span id="userEmail"></span><button id="logoutBtn" class="btn ghost">Çıkış</button></div></header>
 <main class="shell">
   <section id="authView" class="panel auth-panel hidden">
     <div class="eyebrow">BAĞIMSIZ HESAP VE DESTEK</div><h1>Nasıl yardımcı olabiliriz?</h1>
     <p class="muted">HakoSupport hesabını oluştur veya giriş yap. Diğer Hako projelerinde hesap sahibi olman gerekmez.</p>
     <div class="tabs"><button class="tab active" data-tab="login">Giriş yap</button><button class="tab" data-tab="signup">Hesap oluştur</button></div>
     <form id="authForm">
-      <div id="siteField" class="hidden"><label>Görünen ad<input id="signupDisplayName" maxlength="40" placeholder="Toplulukta görünecek adın"></label><label>Profil açıklaması<textarea id="signupProfileDescription" maxlength="240" rows="2" placeholder="Kendinden kısaca bahset (isteğe bağlı)"></textarea></label><label>Profil fotoğrafı (isteğe bağlı)<input id="signupProfileImage" type="file" accept="image/png,image/jpeg,image/webp"></label><label>Destek talebi hangi proje için?<select id="siteSelect"><option value="matematiksite">MatematikSİTE</option></select></label><label>Hangi projelerde hesabın var? (İsteğe bağlı)</label><div id="registeredSites" class="site-checks"></div><p class="tiny">Rütben ilk aşamada Kullanıcı, ünvanın boş olur. Rütbe ve ünvan yönetici tarafından düzenlenir.</p></div>
+      <div id="siteField" class="hidden"><label>Görünen ad<input id="signupDisplayName" maxlength="40" placeholder="Toplulukta görünecek adın"></label><label>Profil açıklaması<textarea id="signupProfileDescription" maxlength="240" rows="2" placeholder="Kendinden kısaca bahset (isteğe bağlı)"></textarea></label><label>Profil fotoğrafı (isteğe bağlı)<input id="signupProfileImage" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="tiny">Rütben ilk aşamada Kullanıcı, ünvanın boş olur. Rütbe ve ünvan yönetici tarafından düzenlenir.</p></div>
       <label>E-posta adresi<input id="email" type="email" autocomplete="email" required placeholder="ornek@gmail.com"></label>
       <label>Şifre<input id="password" type="password" minlength="6" autocomplete="current-password" required placeholder="En az 6 karakter"></label>
       <div id="authTurnstile" class="turnstile-box" aria-label="Güvenlik doğrulaması"></div>
@@ -35,7 +35,7 @@
           <label>Konu<select id="category" required><option value="">Konu seç</option><option>Hesap ve giriş</option><option>Teknik sorun / hata</option><option>Öneri ve geri bildirim</option><option>Diğer</option></select></label>
           <label>Başlık<input id="subject" maxlength="100" required placeholder="Sorununu kısaca anlat"></label>
           <label>Açıklama<textarea id="description" rows="5" maxlength="4000" required placeholder="Neler olduğunu anlat..."></textarea></label>
-          <label>Görsel ekle (isteğe bağlı, PNG/JPEG/GIF/WebP · en fazla 5 MB)<input id="ticketAttachment" type="file" accept="image/png,image/jpeg,image/gif,image/webp"></label>
+          <label>Dosya ekle (isteğe bağlı, PNG/JPEG/GIF/WebP · en fazla 5 MB)<input id="ticketAttachment" type="file" accept="image/png,image/jpeg,image/gif,image/webp"><div id="ticketDropZone" class="drop-zone" role="button" tabindex="0">Dosyaları buraya sürükleyip bırak veya seçmek için tıkla</div><p id="ticketFileName" class="tiny">Henüz dosya seçilmedi.</p></label>
           <div id="ticketTurnstile" class="turnstile-box" aria-label="Güvenlik doğrulaması"></div>
           <button class="btn primary full">Talep gönder</button>
         </form><p id="ticketMessage" class="message"></p></section>
