@@ -30,6 +30,59 @@ const DEFAULT_SITE=DEFAULT_SITES[0];
 const OWNER_EMAIL="alimiranerr@gmail.com";
 // Firebase doğrulama ekranı işlemi tamamladıktan sonra kullanıcıyı tekrar destek sitesine döndürür.
 const EMAIL_ACTION_SETTINGS={url:"https://alimiranerr-arch.github.io/HakoSupport/?emailVerified=1",handleCodeInApp:false};
+const TURNSTILE_SITE_KEY="0x4AAAAAAGZ3X_U1H_sXM3HG";
+const TURNSTILE_VERIFY_URL="https://hako-security.alimiranerr.workers.dev/verify";
+const turnstileWidgetIds=new Map();
+function waitForTurnstile(){
+  if(window.turnstile)return Promise.resolve();
+  return new Promise((resolve,reject)=>{
+    const started=Date.now();
+    const timer=setInterval(()=>{
+      if(window.turnstile){clearInterval(timer);resolve();}
+      else if(Date.now()-started>12000){clearInterval(timer);reject(new Error("Turnstile yüklenemedi."));}
+    },100);
+  });
+}
+async function requireTurnstile(containerId,messageId){
+  let widgetId=turnstileWidgetIds.get(containerId);
+  try{
+    await waitForTurnstile();
+    if(widgetId===undefined){
+      const container=$(containerId);
+      if(!container)throw new Error("Güvenlik alanı bulunamadı.");
+      widgetId=window.turnstile.render(container,{
+        sitekey:TURNSTILE_SITE_KEY,
+        theme:"auto",
+        callback:()=>setMsg(messageId,"Doğrulama tamamlandı. İşlemi yeniden gönder."),
+        "expired-callback":()=>setMsg(messageId,"Doğrulama süresi doldu. Yeniden doğrula.",true),
+        "error-callback":()=>setMsg(messageId,"Güvenlik doğrulaması yüklenemedi.",true)
+      });
+      turnstileWidgetIds.set(containerId,widgetId);
+      setMsg(messageId,"Önce güvenlik doğrulamasını tamamla, ardından tekrar gönder.");
+      return false;
+    }
+    const token=window.turnstile.getResponse(widgetId);
+    if(!token){
+      setMsg(messageId,"Güvenlik doğrulamasını tamamla, ardından tekrar gönder.",true);
+      return false;
+    }
+    const response=await fetch(TURNSTILE_VERIFY_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({token})
+    });
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok||result.ok!==true)throw new Error(result.error||"Doğrulama reddedildi.");
+    window.turnstile.reset(widgetId);
+    return true;
+  }catch(error){
+    if(widgetId!==undefined&&window.turnstile){
+      try{window.turnstile.reset(widgetId)}catch{}
+    }
+    setMsg(messageId,"Güvenlik kontrolü yapılamadı. Biraz sonra tekrar dene. "+(error.message||""),true);
+    return false;
+  }
+}
 
 function stopAll(){stops.forEach(fn=>{try{fn()}catch{}});stops=[];}
 function setMsg(id,text,error=false){$(id).textContent=text;$(id).classList.toggle("error",error)}
@@ -122,7 +175,7 @@ async function encodeSignupAvatar(file){if(!file)return "";if(file.size>5*1024*1
 async function signupAvatarFingerprint(data){if(!data)return "";const raw=atob(data.split(",")[1]||""),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);const hash=await crypto.subtle.digest("SHA-256",bytes);return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,"0")).join("");}
 
 $("authForm").addEventListener("submit",async e=>{
-  e.preventDefault();setMsg("authMessage","İşlem yapılıyor...");
+  e.preventDefault();if(!(await requireTurnstile("authTurnstile","authMessage")))return;setMsg("authMessage","İşlem yapılıyor...");
   try{
     const email=$("email").value.trim(),password=$("password").value;
     if(mode==="signup"){
@@ -231,6 +284,7 @@ $("bugReportForm").addEventListener("submit",async e=>{
   if(button)button.disabled=true;
   setMsg("bugReportMessage","Bildirimin gönderiliyor...");
   try{
+    if(!(await requireTurnstile("bugTurnstile","bugReportMessage")))return;
     const result=await submitBugReportCall({title:$("bugTitle").value.trim(),description:$("bugDescription").value.trim(),errorCode:$("bugErrorCode").value.trim()});
     $("bugReportForm").reset();setMsg("bugReportMessage","Bildirimin alındı! HakoSupport yöneticisi inceleyecek. Bildirim no: "+result.data.reportId);
   }catch(err){setMsg("bugReportMessage","Bildirim gönderilemedi: "+(err.message||"Bilinmeyen hata"),true);}
@@ -241,6 +295,7 @@ $("ticketForm").addEventListener("submit",async e=>{
   const file=$("ticketAttachment")?.files?.[0];
   if(file&&(file.size>5*1024*1024||!["image/png","image/jpeg","image/gif","image/webp"].includes(file.type))){setMsg("ticketMessage","Yalnızca PNG/JPEG/GIF/WebP ve en fazla 5 MB görsel ekleyebilirsin.",true);return;}
   try{
+    if(!(await requireTurnstile("ticketTurnstile","ticketMessage")))return;
     const ticketRef=await addDoc(collection(db,"tickets"),{uid:currentUser.uid,email:currentUser.email,siteId:isAdmin?($("adminSiteFilter")?.value||DEFAULT_SITE.id):profile.siteId,category:$("category").value,subject:$("subject").value.trim(),description:$("description").value.trim(),status:"open",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
     if(file){
       let worker=String(window.MMStorageWorkerUrl||"");while(worker.endsWith("/"))worker=worker.slice(0,-1);
@@ -255,7 +310,7 @@ $("ticketForm").addEventListener("submit",async e=>{
   }catch(err){setMsg("ticketMessage","Talep/görsel işlemi: "+err.message,true);}
 });
 $("startChatBtn").onclick=async()=>{
-  try{if(!activeChatId){const siteId=isAdmin?DEFAULT_SITE.id:profile.siteId;const ref=await addDoc(collection(db,"chats"),{uid:currentUser.uid,email:currentUser.email,siteId,status:"open",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});activeChatId=ref.id;watchUserMessages()}
+  try{if(!(await requireTurnstile("chatTurnstile","chatMessage")))return;if(!activeChatId){const siteId=isAdmin?DEFAULT_SITE.id:profile.siteId;const ref=await addDoc(collection(db,"chats"),{uid:currentUser.uid,email:currentUser.email,siteId,status:"open",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});activeChatId=ref.id;watchUserMessages()}
     $("chatBox").classList.remove("hidden");$("startChatBtn").classList.add("hidden");
   }catch(err){setMsg("chatMessage","Sohbet başlatılamadı: "+err.message,true)}
 };
