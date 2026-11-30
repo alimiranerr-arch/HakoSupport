@@ -36,6 +36,6 @@ body.light .nav{background:rgba(250,249,253,.86)}body.light .logo{background:#03
 body.light .reel-preview-wrap{background:#f8f6fc}body.light .reel-frame{border-color:rgba(125,93,180,.3)}
 @media(max-width:720px){.reel-frame{width:min(100%,260px)}.reel-editor{width:min(100%,145px)}}
 
-.reel-frame:before{content:"ORVEX  ·  REELS";position:absolute;z-index:2;left:13px;bottom:13px;color:#fff;font-size:9px;font-weight:900;letter-spacing:1.7px;text-shadow:0 2px 8px #000;pointer-events:none}
+.reel-frame:before{content:"ORVEX  ·  CLIPS";position:absolute;z-index:2;left:13px;bottom:13px;color:#fff;font-size:9px;font-weight:900;letter-spacing:1.7px;text-shadow:0 2px 8px #000;pointer-events:none}
 .reel-frame:after{content:"♡\A ◉\A ↗";white-space:pre;position:absolute;z-index:2;right:12px;bottom:25%;color:#fff;font:700 22px/2 'DM Sans',sans-serif;text-shadow:0 2px 8px #000;pointer-events:none;text-align:center}
 .reel-frame video{position:relative;z-index:1}
