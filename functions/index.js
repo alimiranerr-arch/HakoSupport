@@ -43,6 +43,17 @@ function isAdmin(request) {
     request.auth?.token?.email_verified === true;
 }
 
+function safeDeviceInfo(value) {
+  const d = value && typeof value === "object" ? value : {};
+  return {
+    deviceType: String(d.deviceType || "Bilinmiyor").slice(0, 30),
+    platform: String(d.platform || "Bilinmiyor").slice(0, 80),
+    browser: String(d.browser || "Bilinmiyor").slice(0, 40),
+    language: String(d.language || "").slice(0, 20),
+    userAgent: String(d.userAgent || "").slice(0, 400)
+  };
+}
+
 function helpyDayKey() {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Europe/Istanbul",
@@ -120,6 +131,7 @@ exports.submitHelpyQuotaRequest = onCall({ maxInstances: 5 }, async (request) =>
       uid,
       email: String(request.auth.token.email || ""),
       reason,
+      deviceInfo: safeDeviceInfo(request.data?.deviceInfo),
       status: "pending",
       createdAt: FieldValue.serverTimestamp(),
       reviewedAt: null,
@@ -509,7 +521,7 @@ exports.submitBugReport = onCall({maxInstances:5}, async request => {
     tx.set(rateRef,{windowStart:active?old.windowStart:now,count:count+1,updatedAt:FieldValue.serverTimestamp()});
   });
   const ref=db.collection("bugReports").doc();
-  await ref.create({title,description,errorCode:code,submittedBy:uid,submitterEmail:String(request.auth.token.email||""),mainUid:String(userSnap.data().mainUid),level:"unreviewed",rewardCoins:0,status:"review",createdAt:FieldValue.serverTimestamp(),updatedAt:FieldValue.serverTimestamp()});
+  await ref.create({title,description,errorCode:code,submittedBy:uid,submitterEmail:String(request.auth.token.email||""),deviceInfo:safeDeviceInfo(d.deviceInfo),mainUid:String(userSnap.data().mainUid),level:"unreviewed",rewardCoins:0,status:"review",createdAt:FieldValue.serverTimestamp(),updatedAt:FieldValue.serverTimestamp()});
   return {ok:true,reportId:ref.id};
 });
 
@@ -571,7 +583,7 @@ exports.submitAquaWorldError = onCall({maxInstances:5}, async request => {
     tx.set(rateRef,{windowStart:active?old.windowStart:now,count:count+1,updatedAt:FieldValue.serverTimestamp()});
   });
   const ref=db.collection("aquaWorldReports").doc();
-  await ref.create({uid,email:String(request.auth.token.email||""),source:"OCTOPUS AquaWorld",errorCode:code,title,description,stack,status:"review",createdAt:FieldValue.serverTimestamp()});
+  await ref.create({uid,email:String(request.auth.token.email||""),deviceInfo:safeDeviceInfo(d.deviceInfo),source:"OCTOPUS AquaWorld",errorCode:code,title,description,stack,status:"review",createdAt:FieldValue.serverTimestamp()});
   return {ok:true,reportId:ref.id};
 });
 
