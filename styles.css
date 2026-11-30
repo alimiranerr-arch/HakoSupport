@@ -32,3 +32,5 @@
 .ticket-closure-feedback{padding:10px 12px;border-left:3px solid #c58cff;border-radius:8px;background:rgba(160,110,220,.09);margin:10px 0}
 .ticket-closure-feedback p{margin:6px 0 0;white-space:pre-wrap;line-height:1.55}
 .ticket-admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+.ticket-closure-summary{margin:8px 0 0;padding:8px 10px;border-radius:9px;background:rgba(160,110,220,.08);color:var(--muted);font-size:12px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
