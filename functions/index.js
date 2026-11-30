@@ -501,6 +501,30 @@ exports.completeMainSiteLink = onCall(async request => {
 
 
 // Users submit vulnerability reports here; classification and reward remain admin-only.
+
+exports.banSupportAccount = onCall({ maxInstances: 5 }, async (request) => {
+  if (!isAdmin(request)) throw new HttpsError("permission-denied", "Yalnızca doğrulanmış yönetici hesap banlayabilir.");
+  const targetUid = String(request.data?.targetUid || "").trim();
+  const targetEmail = String(request.data?.email || "").trim().toLowerCase();
+  if (!targetUid && !targetEmail) throw new HttpsError("invalid-argument", "Hedef hesap belirtilmedi.");
+  if (targetEmail === OWNER_EMAIL) throw new HttpsError("permission-denied", "Ana yönetici hesabı banlanamaz.");
+  let targetRef = targetUid ? db.doc("users/" + targetUid) : null;
+  let targetSnap = targetRef ? await targetRef.get() : null;
+  if (!targetSnap?.exists && targetUid) {
+    const linked = await db.collection("users").where("mainUid", "==", targetUid).limit(1).get();
+    if (!linked.empty) { targetSnap = linked.docs[0]; targetRef = targetSnap.ref; }
+  }
+  if (!targetSnap?.exists && targetEmail) {
+    const byEmail = await db.collection("users").where("email", "==", targetEmail).limit(1).get();
+    if (!byEmail.empty) { targetSnap = byEmail.docs[0]; targetRef = targetSnap.ref; }
+  }
+  if (!targetSnap?.exists || !targetRef) throw new HttpsError("not-found", "Bu bildirimle eşleşen HakoSupport hesabı bulunamadı.");
+  const accountEmail = String(targetSnap.data().email || "").toLowerCase();
+  if (accountEmail === OWNER_EMAIL) throw new HttpsError("permission-denied", "Ana yönetici hesabı banlanamaz.");
+  await targetRef.update({ status: "banned", bannedAt: FieldValue.serverTimestamp(), bannedBy: request.auth.uid });
+  return { ok: true, uid: targetRef.id, email: accountEmail };
+});
+
 exports.submitBugReport = onCall({maxInstances:5}, async request => {
   if (!request.auth) throw new HttpsError("unauthenticated","Önce HakoSupport hesabına giriş yapmalısın.");
   if (request.auth.token.email_verified !== true) throw new HttpsError("permission-denied","E-posta adresini doğrulamalısın.");
