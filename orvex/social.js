@@ -41,7 +41,7 @@
  function studio(){ $("studio").classList.add("visible");$("studio").scrollIntoView({behavior:"smooth"});}
  ["openStudioLink","openStudioSide","openStudioWidget"].forEach(id=>$(id)?.addEventListener("click",e=>{e.preventDefault();studio()}));
  $("backToFeed").onclick=()=>{ $("studio").classList.remove("visible");$("community").scrollIntoView({behavior:"smooth"});};
- $("themeBtn").onclick=()=>{document.body.classList.toggle("light");$("themeBtn").textContent=document.body.classList.contains("light")?"☾":"☼";try{localStorage.setItem("orvex-theme",document.body.classList.contains("light")?"light":"dark")}catch{}};
+
  try{const saved=JSON.parse(localStorage.getItem(KEY)||"null");posts=Array.isArray(saved)?saved:seed;profile={...profile,...JSON.parse(localStorage.getItem(PROFILE)||"{}")};if(localStorage.getItem("orvex-theme")==="light"){document.body.classList.add("light");$("themeBtn").textContent="☾"}}catch{posts=seed}
  syncName();render();
 })();
