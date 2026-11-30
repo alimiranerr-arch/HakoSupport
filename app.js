@@ -473,14 +473,14 @@ function watchHelpyQuotaUsers(){
       const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
       const used=q.day===today?Math.max(0,Number(q.used)||0):0;
       const daily=Math.max(0,50-used),bonus=Math.max(0,Number(q.bonusRemaining)||0);
-      return {uid,email:u.email||"E-postasız kullanıcı",daily,bonus,total:daily+bonus,error:quotaErrors.get(uid)};
+      return {uid,email:u.email||"E-postasız kullanıcı",deviceInfo:u.deviceInfo,daily,bonus,total:daily+bonus,error:quotaErrors.get(uid)};
     }).sort((a,b)=>a.email.localeCompare(b.email,"tr"));
     if(!rows.length){root.innerHTML='<p class="muted">Onaylı kullanıcı bulunmuyor.</p>';return;}
     rows.forEach(x=>{
       const card=document.createElement("article");card.className="ticket";
       const h=document.createElement("h3");h.textContent=x.email;
       const p=document.createElement("p");p.textContent=x.error?"Kota okunamadı: "+x.error:"Günlük kalan: "+x.daily+"/50 · Ek hak: "+x.bonus+" · Toplam kalan: "+x.total;
-      const device=document.createElement("p");device.className="muted";device.textContent=deviceSummary(u.deviceInfo);appendBanButton(card,uid,u.email);card.append(h,p,device);root.append(card);
+      const device=document.createElement("p");device.className="muted";device.textContent=deviceSummary(x.deviceInfo);appendBanButton(card,x.uid,x.email);card.append(h,p,device);root.append(card);
     });
   };
   const stopUsers=onSnapshot(userQuery,snap=>{
@@ -527,6 +527,6 @@ function watchErrorCodes(){
   },err=>setMsg("errorCodeMessage","HAKO-2003 · Hata kodları yüklenemedi: "+err.message,true)));
 }
 function watchSites(){const root=$("siteList");const q=query(collection(db,"sites"),orderBy("createdAt","desc"));stops.push(onSnapshot(q,s=>{root.innerHTML=DEFAULT_SITES.map(site=>`<div class="ticket"><b>${site.name}</b><p>Yerleşik site · Aktif</p></div>`).join("");s.forEach(d=>{const x=d.data(),card=document.createElement("article");card.className="ticket";const h=document.createElement("h3");h.textContent=x.name;const b=document.createElement("button");b.className="btn secondary";b.textContent=x.active===false?"Siteyi etkinleştir":"Siteyi devre dışı bırak";b.onclick=()=>updateDoc(doc(db,"sites",d.id),{active:x.active===false});card.append(h,b);root.append(card)});},err=>{root.textContent="Site listesi yüklenemedi: "+err.message;}));}
-function watchAdminChats(){const root=$("allChats");const q=query(collection(db,"chats"),orderBy("updatedAt","desc"));stops.push(onSnapshot(q,s=>{root.innerHTML=s.empty?'<p class="muted">Henüz canlı sohbet yok.</p>':"";s.forEach(d=>{const c=d.data(),b=document.createElement("button");b.className="ticket";b.style.width="100%";b.style.textAlign="left";const h=document.createElement("h3");h.textContent=c.email||"Kullanıcı";const p=document.createElement("p");p.textContent=(c.siteId||"")+" · "+d.id.slice(0,8);b.append(h,p);b.onclick=()=>{selectedAdminChatId=d.id;watchAdminMessages(d.id)};root.append(b)});},err=>{root.textContent="Canlı sohbetler yüklenemedi: "+err.message;}));}
+function watchAdminChats(){const root=$("allChats");const q=query(collection(db,"chats"),orderBy("updatedAt","desc"));stops.push(onSnapshot(q,s=>{root.innerHTML=s.empty?'<p class="muted">Henüz canlı sohbet yok.</p>':"";s.forEach(d=>{const c=d.data(),card=document.createElement("article");card.className="ticket";const open=document.createElement("button");open.className="btn secondary";open.textContent="Sohbeti aç";open.onclick=()=>{selectedAdminChatId=d.id;watchAdminMessages(d.id)};const h=document.createElement("h3");h.textContent=c.email||"Kullanıcı";const p=document.createElement("p");p.textContent=(c.siteId||"")+" · "+d.id.slice(0,8);const device=document.createElement("p");device.className="muted";device.textContent=deviceSummary(c.deviceInfo);card.append(h,p,device,open);appendBanButton(card,c.uid,c.email);root.append(card)});},err=>{root.textContent="Canlı sohbetler yüklenemedi: "+err.message;}));}
 function watchAdminMessages(id){if(window.adminMessageStop)window.adminMessageStop();const q=query(collection(db,"chats",id,"messages"),orderBy("createdAt","asc"));window.adminMessageStop=onSnapshot(q,s=>{const root=$("adminChatMessages");root.innerHTML="";s.forEach(d=>{const m=d.data(),b=document.createElement("div");b.className="bubble"+(m.uid===currentUser.uid?" mine":"");b.textContent=m.text;root.append(b)});root.scrollTop=root.scrollHeight})}
 function watchUserMessages(){if(window.userMessageStop)window.userMessageStop();const q=query(collection(db,"chats",activeChatId,"messages"),orderBy("createdAt","asc"));window.userMessageStop=onSnapshot(q,s=>{const root=$("chatMessages");root.innerHTML="";s.forEach(d=>{const m=d.data(),b=document.createElement("div");b.className="bubble"+(m.uid===currentUser.uid?" mine":"");b.textContent=m.text;root.append(b)});root.scrollTop=root.scrollHeight})}
