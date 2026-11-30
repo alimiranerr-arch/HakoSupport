@@ -347,6 +347,7 @@ onAuthStateChanged(auth,async user=>{
   const unsub=onSnapshot(doc(db,"users",user.uid),snap=>{
     if(!snap.exists()){$("appView").classList.add("hidden");$("pendingView").classList.remove("hidden");$("pendingText").textContent="Hesap kaydın henüz tamamlanmadı. Lütfen yöneticiyle iletişime geç.";return}
     profile=snap.data();
+    if(profile.status==="banned"){$("appView").classList.add("hidden");$("pendingView").classList.remove("hidden");$("pendingText").textContent="HakoSupport hesabın yönetici tarafından engellendi. İtiraz için destek ekibiyle iletişime geç.";return;}
     if(profile.status!=="approved"){$("appView").classList.add("hidden");$("pendingView").classList.remove("hidden");$("pendingText").textContent="Başvurun yönetici onayı bekliyor. Onaylandığında bu sayfayı yenilemen yeterli.";return}
     $("pendingView").classList.add("hidden");showApprovedApp();watchUserTickets();watchBugReports(false);
   },err=>{$("pendingView").classList.remove("hidden");$("pendingText").textContent="Hesap bilgisi okunamadı: "+err.message});stops.push(unsub);
