@@ -1,2 +1,2 @@
-/* Public Worker URL; fill after Hako Storage Worker deployment. */
-window.MMStorageWorkerUrl = window.MMStorageWorkerUrl || "";
+/* Public Worker URL for Hako media storage. */
+window.MMStorageWorkerUrl = window.MMStorageWorkerUrl || "https://hako-media-server.alimiranerr.workers.dev";
