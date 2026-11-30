@@ -23,6 +23,7 @@ const completeMainLink = httpsCallable(functions, "completeMainSiteLink");
 const submitBugReportCall = httpsCallable(functions, "submitBugReport");
 const publishBugReportCall = httpsCallable(functions, "publishBugReport");
 const reviewHelpyQuotaRequestCall = httpsCallable(functions, "reviewHelpyQuotaRequest");
+const banSupportAccountCall = httpsCallable(functions, "banSupportAccount");
 let mode="login", currentUser=null, isAdmin=false, profile=null, activeChatId=null, selectedAdminChatId=null;
 let stops=[], mainIdentity=null;
 const DEFAULT_SITES=[{id:"matematiksite",name:"MatematikSİTE"},{id:"orvex",name:"ORVEX"},{id:"octopus-aquaworld",name:"OCTOPUS AquaWorld"}];
@@ -45,7 +46,7 @@ function appendBanButton(container,uid,email){
     if(!confirm((email||uid)+" hesabını HakoSupport'ta banlamak istiyor musun?"))return;
     ban.disabled=true;
     try{
-      await updateDoc(doc(db,"users",uid),{status:"banned",bannedAt:serverTimestamp(),bannedBy:currentUser.uid});
+      await banSupportAccountCall({targetUid:uid,email});
       ban.textContent="Banlandı";
     }catch(err){alert("Ban işlemi başarısız: "+err.message);ban.disabled=false;}
   };
