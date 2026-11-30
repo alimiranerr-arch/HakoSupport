@@ -47,7 +47,7 @@ function safeDeviceInfo(value, fallbackUserAgent = "") {
   const d = value && typeof value === "object" ? value : {};
   const ua = String(d.userAgent || fallbackUserAgent || "").slice(0, 400);
   const platform = String(d.platform || (/Windows NT/i.test(ua) ? "Windows" : /Android/i.test(ua) ? "Android" : /iPhone|iPad|iPod/i.test(ua) ? "iOS" : /Mac OS X/i.test(ua) ? "macOS" : /Linux/i.test(ua) ? "Linux" : "Bilinmiyor")).slice(0, 80);
-  const browser = String(d.browser || (/Edg\\//.test(ua) ? "Edge" : /Chrome\\//.test(ua) ? "Chrome" : /Firefox\\//.test(ua) ? "Firefox" : /Safari\\//.test(ua) ? "Safari" : "Bilinmiyor")).slice(0, 40);
+  const browser = String(d.browser || (/Edg\//.test(ua) ? "Edge" : /Chrome\//.test(ua) ? "Chrome" : /Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "Bilinmiyor")).slice(0, 40);
   return {
     deviceType: String(d.deviceType || (/Mobi|Android|iPhone|iPad/i.test(ua) ? "Mobil" : ua ? "Masaüstü" : "Bilinmiyor")).slice(0, 30),
     platform, browser,
