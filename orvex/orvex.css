@@ -23,3 +23,15 @@ body.light .nav{background:rgba(250,249,253,.86)}body.light .logo{background:#03
 @media(max-width:720px){.nav{height:66px;padding:0 16px}nav{display:none}.wrap{padding:18px 14px}.studio{grid-template-columns:1fr}.sidebar{position:static}.workspace{min-height:450px;padding:17px}.workspace-head{align-items:flex-start;flex-direction:column}.hero{padding:42px 25px;border-radius:22px}.hero h1{letter-spacing:-2.5px}.hero:after{right:-2%;font-size:150px}.feature-grid{grid-template-columns:1fr}.features{padding:55px 0 35px}.hero-actions{gap:9px}.btn{padding:13px 15px}.sidebar,.inspector{padding:17px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 @media print{.nav,.sidebar,.inspector,.hero,.features,.bottom-actions,footer{display:none!important}body{background:white;color:black}.wrap{padding:0}.studio{display:block}.workspace{border:0;box-shadow:none}.field-card{break-inside:avoid;background:white;color:black;border:1px solid #ddd}}
+
+
+/* ORVEX vertical Reels video blocks */
+.reel-frame{position:relative;width:min(100%,300px);aspect-ratio:9/16;margin:12px auto 4px;overflow:hidden;border-radius:20px;background:radial-gradient(circle at 50% 35%,rgba(198,167,255,.18),transparent 48%),linear-gradient(160deg,#252033,#090a10 75%);border:1px solid rgba(198,167,255,.28);display:grid;place-items:center;box-shadow:0 18px 42px rgba(0,0,0,.28)}
+.reel-frame video{display:block;width:100%;height:100%;object-fit:cover;background:#050505}
+.reel-frame span{font-size:10px;font-weight:800;letter-spacing:1.6px;color:#c7b7e9;text-align:center;padding:16px}
+.reel-editor{width:min(100%,155px);aspect-ratio:9/16;border-radius:14px;margin:12px 0 0}
+.reel-preview-wrap{display:flex;flex-direction:column;align-items:center;margin:22px auto;padding:18px 12px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.025);max-width:390px}
+.reel-caption{font-size:13px;font-weight:800;text-align:center;color:var(--text);margin-bottom:5px}
+#inspectorContent input[type=file]{font-size:11px;padding:9px;background:rgba(255,255,255,.035);max-width:100%}
+body.light .reel-preview-wrap{background:#f8f6fc}body.light .reel-frame{border-color:rgba(125,93,180,.3)}
+@media(max-width:720px){.reel-frame{width:min(100%,260px)}.reel-editor{width:min(100%,145px)}}
