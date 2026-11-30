@@ -19,7 +19,7 @@
    const card=make("article","social-post"),head=make("div","post-head");
    head.append(make("div","avatar",p.initial||p.name[0]),(()=>{const w=make("div","post-author");w.append(make("b","",p.name),make("small","",(p.handle||"@orvex")+" · "+ago(p.created)));return w})());
    if(!p.own&&p.id!=="welcome"){const f=make("button","post-follow",p.following?"Takiptesin":"＋ Takip et");f.onclick=()=>{p.following=!p.following;save();render()};head.append(f)}
-   card.append(head,make("p","post-content",p.text));
+   card.append(head);const content=make("p","post-content",p.text);card.append(content);const tags=[...new Set((p.text||"").match(/#[\\p{L}\\p{N}_]+/gu)||[])];if(tags.length){const row=make("div","post-hashtags");tags.forEach(tag=>{const a=make("a","hashtag-chip",tag);a.href="hashtags.html?tag="+encodeURIComponent(tag.slice(1));row.append(a)});card.append(row)}
    if(p.image){const im=make("img","post-image");im.src=p.image;im.alt="Gönderi görseli";card.append(im)}if(p.videoId){const v=make("video","post-video");v.controls=true;v.playsInline=true;v.preload="metadata";card.append(v);loadVideoUrl(p.videoId).then(url=>{if(url&&v.isConnected)v.src=url}).catch(()=>{v.replaceWith(make("p","local-note","Video bu cihazda bulunamadı."))})}
    const acts=make("div","post-actions"),like=make("button",p.liked?"liked":"","♡ Beğen · "+p.likes),comment=make("button","","▢ Yanıtla · "+p.comments.length),repost=make("button",p.reposted?"liked":"","⟳ Yeniden paylaş · "+(p.reposts||0)),share=make("button","","↗ Kopyala");
    like.onclick=()=>{p.liked=!p.liked;p.likes=Math.max(0,p.likes+(p.liked?1:-1));save();render()};
