@@ -12,3 +12,9 @@
 
 /* Cloudflare Turnstile security controls */
 .turnstile-box{display:flex;align-items:center;min-height:0;margin:14px 0;max-width:100%;overflow:visible}.turnstile-box iframe{max-width:100%}
+
+/* Drag-and-drop support attachment */
+.drop-zone{border:2px dashed #20a66a;border-radius:13px;padding:20px;text-align:center;color:#168653;background:#f2fff8;font-size:13px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
+.drop-zone:hover,.drop-zone.drag-over{background:#e2ffef;border-color:#087d49}
+.turnstile-box{padding:8px 10px;border:1px solid #b7e8ce;border-radius:12px;background:#f3fff8;box-shadow:0 0 0 2px #20a66a12}
+@media(prefers-color-scheme:dark){.turnstile-box{background:#101713;border-color:#208653;box-shadow:0 0 0 2px #20a66a20}.drop-zone{background:#101713;color:#65d99a;border-color:#208653}.drop-zone:hover,.drop-zone.drag-over{background:#14271c;border-color:#35c77d}}
