@@ -9,3 +9,6 @@
 
 /* Unified support center */
 .support-center>.section-head{margin-bottom:8px}.support-center>.grid{margin-top:22px}.support-center>.grid>section{min-width:0}.support-center h3{font-size:16px;margin:0 0 12px;color:#26385f}.support-history{border-top:1px solid #e8ebf2;margin-top:26px;padding-top:22px}.support-history .section-head{margin-bottom:12px}
+
+/* Cloudflare Turnstile security controls */
+.turnstile-box{display:flex;align-items:center;min-height:0;margin:14px 0;max-width:100%;overflow:visible}.turnstile-box iframe{max-width:100%}
