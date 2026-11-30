@@ -531,8 +531,8 @@ exports.submitBugReport = onCall({maxInstances:5}, async request => {
   if (!request.auth) throw new HttpsError("unauthenticated","Önce HakoSupport hesabına giriş yapmalısın.");
   if (request.auth.token.email_verified !== true) throw new HttpsError("permission-denied","E-posta adresini doğrulamalısın.");
   const uid=request.auth.uid, userSnap=await db.doc("users/"+uid).get();
-  if (!userSnap.exists || userSnap.data().status!=="approved" || !userSnap.data().mainUid) {
-    throw new HttpsError("permission-denied","Onaylı ve Matematik Macerası hesabına bağlı bir HakoSupport hesabı gerekli.");
+  if (!userSnap.exists || userSnap.data().status!=="approved" || userSnap.data().status==="banned") {
+    throw new HttpsError("permission-denied","Onaylı bir HakoSupport hesabı gerekli. Matematik Macerası hesabı bağlantısı zorunlu değildir.");
   }
   const d=request.data||{}, title=String(d.title||"").trim(), description=String(d.description||"").trim(), code=String(d.errorCode||"").trim().slice(0,40);
   if (!title || title.length>120 || description.length<20 || description.length>4000 || (code && !/^[A-Za-z0-9:_-]{3,40}$/.test(code))) {
@@ -547,7 +547,7 @@ exports.submitBugReport = onCall({maxInstances:5}, async request => {
     tx.set(rateRef,{windowStart:active?old.windowStart:now,count:count+1,updatedAt:FieldValue.serverTimestamp()});
   });
   const ref=db.collection("bugReports").doc();
-  await ref.create({title,description,errorCode:code,submittedBy:uid,submitterEmail:String(request.auth.token.email||""),deviceInfo:safeDeviceInfo(d.deviceInfo, request.rawRequest?.headers?.["user-agent"]),mainUid:String(userSnap.data().mainUid),level:"unreviewed",rewardCoins:0,status:"review",createdAt:FieldValue.serverTimestamp(),updatedAt:FieldValue.serverTimestamp()});
+  await ref.create({title,description,errorCode:code,submittedBy:uid,submitterEmail:String(request.auth.token.email||""),deviceInfo:safeDeviceInfo(d.deviceInfo, request.rawRequest?.headers?.["user-agent"]),siteId:String(userSnap.data().siteId||"hakosupport"),mainUid:userSnap.data().mainUid?String(userSnap.data().mainUid):null,level:"unreviewed",rewardCoins:0,status:"review",createdAt:FieldValue.serverTimestamp(),updatedAt:FieldValue.serverTimestamp()});
   return {ok:true,reportId:ref.id};
 });
 
