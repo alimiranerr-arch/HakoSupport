@@ -35,7 +35,7 @@
           <label>Konu<select id="category" required><option value="">Konu seç</option><option>Hesap ve giriş</option><option>Teknik sorun / hata</option><option>Öneri ve geri bildirim</option><option>Diğer</option></select></label>
           <label>Başlık<input id="subject" maxlength="100" required placeholder="Sorununu kısaca anlat"></label>
           <label>Açıklama<textarea id="description" rows="5" maxlength="4000" required placeholder="Neler olduğunu anlat..."></textarea></label>
-          <label>Dosya ekle (isteğe bağlı, PNG/JPEG/GIF/WebP · en fazla 5 MB)<input id="ticketAttachment" type="file" accept="image/png,image/jpeg,image/gif,image/webp"><div id="ticketDropZone" class="drop-zone" role="button" tabindex="0">Dosyaları buraya sürükleyip bırak veya seçmek için tıkla</div><p id="ticketFileName" class="tiny">Henüz dosya seçilmedi.</p></label>
+          <label>Dosya ekle (isteğe bağlı, PNG/JPEG/GIF/WebP · dosya başına en fazla 50 MB, en fazla 10 dosya)<input id="ticketAttachment" type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple><div id="ticketDropZone" class="drop-zone" role="button" tabindex="0">Dosyaları buraya sürükleyip bırak veya seçmek için tıkla</div><p id="ticketFileName" class="tiny">Henüz dosya seçilmedi.</p></label>
           <div id="ticketTurnstile" class="turnstile-box" aria-label="Güvenlik doğrulaması"></div>
           <button class="btn primary full">Talep gönder</button>
         </form><p id="ticketMessage" class="message"></p></section>
