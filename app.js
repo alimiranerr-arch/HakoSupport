@@ -243,35 +243,42 @@ $("bugReportForm").addEventListener("submit",async e=>{
 
 const ticketDropZone=$("ticketDropZone"),ticketFileInput=$("ticketAttachment");
 if(ticketDropZone&&ticketFileInput){
- const showTicketFile=()=>{$("ticketFileName").textContent=ticketFileInput.files?.[0]?.name||"Henüz dosya seçilmedi.";};
+ const showTicketFile=()=>{$("ticketFileName").textContent=ticketFileInput.files?.length?[...ticketFileInput.files].map(f=>f.name+" ("+(f.size/1024/1024).toFixed(1)+" MB)").join(" · "):"Henüz dosya seçilmedi.";};
  ticketDropZone.addEventListener("click",()=>ticketFileInput.click());
  ticketDropZone.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();ticketFileInput.click();}});
  ticketFileInput.addEventListener("change",showTicketFile);
  ["dragenter","dragover"].forEach(type=>ticketDropZone.addEventListener(type,e=>{e.preventDefault();ticketDropZone.classList.add("drag-over");}));
  ["dragleave","drop"].forEach(type=>ticketDropZone.addEventListener(type,e=>{e.preventDefault();ticketDropZone.classList.remove("drag-over");}));
  ticketDropZone.addEventListener("drop",e=>{
-  const file=e.dataTransfer?.files?.[0];if(!file)return;
-  const transfer=new DataTransfer();transfer.items.add(file);ticketFileInput.files=transfer.files;showTicketFile();
+  const files=[...(e.dataTransfer?.files||[])];if(!files.length)return;
+  const transfer=new DataTransfer();[...ticketFileInput.files,...files].forEach(file=>transfer.items.add(file));ticketFileInput.files=transfer.files;showTicketFile();
  });
 }
 $("ticketForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!currentUser||(!isAdmin&&profile?.status!=="approved"))return;
-  const file=$("ticketAttachment")?.files?.[0];
-  if(file&&(file.size>5*1024*1024||!["image/png","image/jpeg","image/gif","image/webp"].includes(file.type))){setMsg("ticketMessage","Yalnızca PNG/JPEG/GIF/WebP ve en fazla 5 MB dosya ekleyebilirsin.",true);return;}
+  const files=[...($("ticketAttachment")?.files||[])];
+  const allowed=["image/png","image/jpeg","image/gif","image/webp"];
+  if(files.length>10){setMsg("ticketMessage","En fazla 10 dosya ekleyebilirsin.",true);return;}
+  const invalid=files.find(file=>file.size>50*1024*1024||file.size===0||!allowed.includes(file.type));
+  if(invalid){setMsg("ticketMessage",invalid.size>50*1024*1024?invalid.name+" 50 MB sınırını aşıyor.":"Yalnızca PNG/JPEG/GIF/WebP dosyaları ekleyebilirsin.",true);return;}
   try{
     if(!(await requireTurnstile("ticketTurnstile","ticketMessage")))return;
     const ticketRef=await addDoc(collection(db,"tickets"),{uid:currentUser.uid,email:currentUser.email,siteId:isAdmin?($("adminSiteFilter")?.value||DEFAULT_SITE.id):profile.siteId,category:$("category").value,subject:$("subject").value.trim(),description:$("description").value.trim(),status:"open",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
-    if(file){
+    const attachments=[];
+    if(files.length){
       let worker=String(window.MMStorageWorkerUrl||"");while(worker.endsWith("/"))worker=worker.slice(0,-1);
-      if(!worker)throw Error("Görsel sunucusu henüz yapılandırılmadı; talebin kaydedildi ancak görsel eklenemedi.");
+      if(!worker)throw Error("Dosya sunucusu henüz yapılandırılmadı; talebin kaydedildi ancak ekler yüklenemedi.");
       const token=await currentUser.getIdToken();
-      const response=await fetch(worker+"/v1/support-upload?ticketId="+encodeURIComponent(ticketRef.id),{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":file.type},body:file});
-      const result=await response.json().catch(()=>({}));
-      if(!response.ok||!result.path)throw Error(result.message||result.error||"Görsel yüklenemedi.");
-      await updateDoc(ticketRef,{attachmentPath:result.path,attachmentType:file.type,updatedAt:serverTimestamp()});
+      for(const file of files){
+        const response=await fetch(worker+"/v1/support-upload?ticketId="+encodeURIComponent(ticketRef.id),{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":file.type},body:file});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok||!result.path)throw Error(result.message||result.error||file.name+" yüklenemedi.");
+        attachments.push({path:result.path,type:file.type,name:file.name,size:file.size});
+      }
+      await updateDoc(ticketRef,{attachments,updatedAt:serverTimestamp()});
     }
-    $("ticketForm").reset();setMsg("ticketMessage",file?"Talebin ve görselin gönderildi!":"Talebin alındı!");
-  }catch(err){setMsg("ticketMessage","Talep/görsel işlemi: "+err.message,true);}
+    $("ticketForm").reset();setMsg("ticketMessage",files.length?("Talebin ve "+files.length+" dosyan gönderildi!"):"Talebin alındı!");
+  }catch(err){setMsg("ticketMessage","Talep/dosya işlemi: "+err.message,true);}
 });
 $("startChatBtn").onclick=async()=>{
   try{if(!(await requireTurnstile("chatTurnstile","chatMessage")))return;if(!activeChatId){const siteId=isAdmin?DEFAULT_SITE.id:profile.siteId;const ref=await addDoc(collection(db,"chats"),{uid:currentUser.uid,email:currentUser.email,siteId,status:"open",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});activeChatId=ref.id;watchUserMessages()}
@@ -348,12 +355,14 @@ function ticketCard(id,t,admin){
  const meta=document.createElement("div");meta.className="muted";meta.textContent=(t.category||"")+(admin?" · "+(t.email||"")+" · "+(t.siteId||""):"");title.append(meta);
  const status=document.createElement("span");status.className="status"+(t.status==="closed"?" closed":"");status.textContent=t.status==="closed"?"Kapalı":"Açık";top.append(title,status);el.append(top);
  const p=document.createElement("p");p.textContent=t.description;el.append(p);
- if(t.attachmentPath){
-  const link=document.createElement("a");link.className="btn secondary";link.textContent="🖼️ Ekli görsel yükleniyor…";link.target="_blank";link.rel="noopener";link.hidden=true;
+ const ticketAttachments=t.attachments?.length?t.attachments:(t.attachmentPath?[{path:t.attachmentPath,type:t.attachmentType,name:"Ekli görsel"}]:[]);
+ ticketAttachments.forEach(file=>{
+  const link=document.createElement("a");link.className="btn secondary";link.textContent="📎 "+(file.name||"Ekli dosya")+" yükleniyor…";link.target="_blank";link.rel="noopener";link.hidden=true;
   const preview=document.createElement("img");preview.alt="Destek talebi eki";preview.loading="lazy";preview.style.cssText="display:block;max-width:220px;max-height:180px;border-radius:10px;margin:8px 0";
-  el.append(preview,link);
-  (async()=>{try{let worker=String(window.MMStorageWorkerUrl||"");while(worker.endsWith("/"))worker=worker.slice(0,-1);if(!worker)throw Error("Worker adresi ayarlı değil.");const token=await currentUser.getIdToken();const response=await fetch(worker+"/v1/support-media-url",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({ticketId:id,path:t.attachmentPath})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.url)throw Error(data.error||"Görsel açılamadı.");preview.src=data.url;link.href=data.url;link.textContent="Görseli tam boy aç";link.hidden=false;}catch(err){link.hidden=false;link.textContent="Ek açılamadı: "+err.message;link.removeAttribute("href");}})();
- }
+  if((file.type||"").startsWith("image/"))el.append(preview);
+  el.append(link);
+  (async()=>{try{let worker=String(window.MMStorageWorkerUrl||"");while(worker.endsWith("/"))worker=worker.slice(0,-1);if(!worker)throw Error("Worker adresi ayarlı değil.");const token=await currentUser.getIdToken();const response=await fetch(worker+"/v1/support-media-url",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({ticketId:id,path:file.path})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.url)throw Error(data.error||"Dosya açılamadı.");if((file.type||"").startsWith("image/"))preview.src=data.url;link.href=data.url;link.textContent="📎 "+(file.name||"Ekli dosyayı aç");link.hidden=false;}catch(err){link.hidden=false;link.textContent="Ek açılamadı: "+err.message;link.removeAttribute("href");}})();
+ });
  if(admin){const row=document.createElement("div");row.style.display="flex";row.style.gap="8px";const close=document.createElement("button");close.className="btn secondary";close.textContent=t.status==="closed"?"Yeniden aç":"Talebi kapat";close.onclick=()=>updateDoc(doc(db,"tickets",id),{status:t.status==="closed"?"open":"closed",updatedAt:serverTimestamp()});const mail=document.createElement("button");mail.className="btn primary";mail.textContent="E-posta yanıtı hazırla";mail.onclick=()=>{location.href=`mailto:${encodeURIComponent(t.email||"")}?subject=${encodeURIComponent("HAKO Destek: "+t.subject)}&body=${encodeURIComponent("Merhaba,\\n\\nDestek talebin hakkında:\\n\\n\\nHAKO Destek")}`};row.append(mail,close);el.append(row);}
  return el;
 }
