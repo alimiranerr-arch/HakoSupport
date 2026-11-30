@@ -52,7 +52,7 @@ async function requireTurnstile(containerId,messageId){
       if(!container)throw new Error("Güvenlik alanı bulunamadı.");
       widgetId=window.turnstile.render(container,{
         sitekey:TURNSTILE_SITE_KEY,
-        theme:"auto",
+        theme:window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light",
         callback:()=>setMsg(messageId,"Doğrulama tamamlandı. İşlemi yeniden gönder."),
         "expired-callback":()=>setMsg(messageId,"Doğrulama süresi doldu. Yeniden doğrula.",true),
         "error-callback":()=>setMsg(messageId,"Güvenlik doğrulaması yüklenemedi.",true)
@@ -95,55 +95,6 @@ function supportErrorCode(e){
  return "HAKO-4001";
 }
 function authError(e){const m={"auth/email-already-in-use":"Bu e-posta zaten kayıtlı.","auth/invalid-credential":"E-posta veya şifre hatalı.","auth/weak-password":"Şifre en az 6 karakter olmalı.","auth/invalid-email":"E-posta adresi geçersiz.","auth/too-many-requests":"Çok fazla deneme yapıldı. Biraz sonra tekrar dene."};return supportErrorCode(e)+" · "+(m[e.code]||e.message||"Bilinmeyen hata")}
-function siteOptions(){
-  const sel=$("siteSelect"),checks=$("registeredSites");
-  if(!sel)return;
-  let loadedSites=[...DEFAULT_SITES];
-  const render=()=>{
-    const previous=sel.value;
-    sel.replaceChildren();
-    loadedSites.forEach(site=>{
-      const option=document.createElement("option");
-      option.value=site.id;
-      option.textContent=site.name;
-      sel.append(option);
-    });
-    if(loadedSites.some(site=>site.id===previous))sel.value=previous;
-    if(checks){
-      const chosen=new Set([...checks.querySelectorAll('input:checked')].map(input=>input.value));
-      checks.replaceChildren();
-      loadedSites.forEach(site=>{
-        const label=document.createElement("label");
-        label.className="site-check";
-        const input=document.createElement("input");
-        input.type="checkbox";
-        input.value=site.id;
-        input.checked=chosen.has(site.id);
-        const span=document.createElement("span");
-        span.textContent=site.name;
-        label.append(input,span);
-        checks.append(label);
-      });
-    }
-  };
-  // Önce varsayılan projeyi hemen göster; Firestore beklenirken alan boş kalmasın.
-  render();
-  // Sıralamayı istemcide yaparak gereksiz birleşik indeks ihtiyacını önle.
-  const unsub=onSnapshot(query(collection(db,"sites"),where("active","==",true)),snap=>{
-    loadedSites=[...DEFAULT_SITES,...snap.docs
-      .map(docSnap=>({id:docSnap.id,name:docSnap.data().name}))
-      .filter(site=>!DEFAULT_SITES.some(defaultSite=>defaultSite.id===site.id)&&typeof site.name==="string"&&site.name.trim())
-      .sort((a,b)=>a.name.localeCompare(b.name,"tr"))];
-    render();
-  },error=>{
-    console.warn("Proje listesi yüklenemedi; varsayılan proje gösteriliyor.",error);
-    loadedSites=[...DEFAULT_SITES];
-    render();
-  });
-  stops.push(unsub);
-}
-siteOptions();
-
 async function acceptMainHandoff(){
   const params=new URLSearchParams(location.hash.slice(1));
   const ticket=params.get("handoff");
@@ -180,8 +131,7 @@ $("authForm").addEventListener("submit",async e=>{
     const email=$("email").value.trim(),password=$("password").value;
     if(mode==="signup"){
       if(mainIdentity&&email.toLowerCase()!==mainIdentity.email.toLowerCase())throw new Error("Bağlanan ana hesap e-postasıyla eşleşmeli.");
-      const siteId=$("siteSelect").value;
-      const registeredSites=[...$("registeredSites").querySelectorAll("input:checked")].map(x=>x.value);
+      const siteId=mainIdentity?"matematiksite":"hakosupport";
       const displayName=$("signupDisplayName")?.value.trim()||email.split("@")[0];
       const description=$("signupProfileDescription")?.value.trim()||"";
       const avatarData=await encodeSignupAvatar($("signupProfileImage")?.files?.[0]);
@@ -290,10 +240,24 @@ $("bugReportForm").addEventListener("submit",async e=>{
   }catch(err){setMsg("bugReportMessage","Bildirim gönderilemedi: "+(err.message||"Bilinmeyen hata"),true);}
   finally{if(button)button.disabled=false;}
 });
+
+const ticketDropZone=$("ticketDropZone"),ticketFileInput=$("ticketAttachment");
+if(ticketDropZone&&ticketFileInput){
+ const showTicketFile=()=>{$("ticketFileName").textContent=ticketFileInput.files?.[0]?.name||"Henüz dosya seçilmedi.";};
+ ticketDropZone.addEventListener("click",()=>ticketFileInput.click());
+ ticketDropZone.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();ticketFileInput.click();}});
+ ticketFileInput.addEventListener("change",showTicketFile);
+ ["dragenter","dragover"].forEach(type=>ticketDropZone.addEventListener(type,e=>{e.preventDefault();ticketDropZone.classList.add("drag-over");}));
+ ["dragleave","drop"].forEach(type=>ticketDropZone.addEventListener(type,e=>{e.preventDefault();ticketDropZone.classList.remove("drag-over");}));
+ ticketDropZone.addEventListener("drop",e=>{
+  const file=e.dataTransfer?.files?.[0];if(!file)return;
+  const transfer=new DataTransfer();transfer.items.add(file);ticketFileInput.files=transfer.files;showTicketFile();
+ });
+}
 $("ticketForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!currentUser||(!isAdmin&&profile?.status!=="approved"))return;
   const file=$("ticketAttachment")?.files?.[0];
-  if(file&&(file.size>5*1024*1024||!["image/png","image/jpeg","image/gif","image/webp"].includes(file.type))){setMsg("ticketMessage","Yalnızca PNG/JPEG/GIF/WebP ve en fazla 5 MB görsel ekleyebilirsin.",true);return;}
+  if(file&&(file.size>5*1024*1024||!["image/png","image/jpeg","image/gif","image/webp"].includes(file.type))){setMsg("ticketMessage","Yalnızca PNG/JPEG/GIF/WebP ve en fazla 5 MB dosya ekleyebilirsin.",true);return;}
   try{
     if(!(await requireTurnstile("ticketTurnstile","ticketMessage")))return;
     const ticketRef=await addDoc(collection(db,"tickets"),{uid:currentUser.uid,email:currentUser.email,siteId:isAdmin?($("adminSiteFilter")?.value||DEFAULT_SITE.id):profile.siteId,category:$("category").value,subject:$("subject").value.trim(),description:$("description").value.trim(),status:"open",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
@@ -501,7 +465,7 @@ function watchHelpyQuotaUsers(){
   },err=>{root.textContent="Kullanıcı kotaları yüklenemedi: "+err.message;});
   stops.push(()=>{stopUsers();for(const stop of quotaStops.values())stop();quotaStops.clear();});
 }
-function watchPendingUsers(){const root=$("pendingUsers");const q=query(collection(db,"users"),where("status","==","pending"));stops.push(onSnapshot(q,s=>{root.innerHTML=s.empty?'<p class="muted">Bekleyen başvuru yok.</p>':"";s.forEach(d=>{const u=d.data(),card=document.createElement("article");card.className="ticket";const h=document.createElement("h3");h.textContent=u.email;const p=document.createElement("p");const names=(u.registeredSites||[]).map(id=>id==="matematiksite"?"MatematikSİTE":id).join(", ");p.textContent="Destek sitesi: "+(u.siteId||"Belirtilmedi")+" · Kayıtlı olduğu projeler: "+(names||"Henüz seçilmedi");const b=document.createElement("button");b.className="btn primary";b.textContent="Başvuruyu onayla";b.onclick=async()=>{try{await updateDoc(doc(db,"users",d.id),{status:"approved",approvedAt:serverTimestamp(),approvedBy:currentUser.uid})}catch(e){alert("Onaylanamadı: "+e.message)}};card.append(h,p,b);root.append(card)});},err=>{root.textContent="Başvurular yüklenemedi: "+err.message;}));}
+function watchPendingUsers(){const root=$("pendingUsers");const q=query(collection(db,"users"),where("status","==","pending"));stops.push(onSnapshot(q,s=>{root.innerHTML=s.empty?'<p class="muted">Bekleyen başvuru yok.</p>':"";s.forEach(d=>{const u=d.data(),card=document.createElement("article");card.className="ticket";const h=document.createElement("h3");h.textContent=u.email;const p=document.createElement("p");p.textContent="Bağlı proje: "+(u.siteId==="matematiksite"?"MatematikSİTE":u.siteId==="hakosupport"?"Yalnızca HakoSupport":"Belirtilmedi");const b=document.createElement("button");b.className="btn primary";b.textContent="Başvuruyu onayla";b.onclick=async()=>{try{await updateDoc(doc(db,"users",d.id),{status:"approved",approvedAt:serverTimestamp(),approvedBy:currentUser.uid})}catch(e){alert("Onaylanamadı: "+e.message)}};card.append(h,p,b);root.append(card)});},err=>{root.textContent="Başvurular yüklenemedi: "+err.message;}));}
 function watchErrorCodes(){
   const q=query(collection(db,"errorCodes"),orderBy("updatedAt","desc"));
   stops.push(onSnapshot(q,s=>{
