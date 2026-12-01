@@ -341,3 +341,13 @@ body.light .field-card p,body.light .feature-grid p{color:#68776d!important}
 .profile-mini .profile-stats b,.profile-mini h2,.profile-edit{color:#243329!important}
 .profile-edit input,.profile-mini input,.profile-mini textarea,.profile-mini select{background:#fff!important;color:#243329!important;border-color:#dce7de!important}
 .profile-mini button,.profile-edit button{background:#27834b!important;color:#fff!important;border-color:#27834b!important}
+
+
+/* Profile settings dialog */
+.profile-settings-btn{display:block;width:100%;margin-top:12px;padding:9px 12px;background:#f1f8f3!important;color:#216b3e!important;border:1px solid #cfe3d4!important;border-radius:10px;font-size:11px;font-weight:700}
+.profile-settings-btn:hover{background:#e6f3e9!important}
+.profile-settings-card{width:min(460px,100%)}
+.profile-settings-card label{display:block;margin:15px 0;color:#526459!important;font-size:12px}
+.profile-settings-card input,.profile-settings-card textarea{display:block;width:100%;margin-top:7px;padding:11px 12px;background:#fff!important;color:#243329!important;border:1px solid #dce7de!important;border-radius:10px}
+.settings-note{color:#718077;font-size:11px;line-height:1.6}
+.settings-actions{display:flex;justify-content:flex-end;margin-top:16px}
