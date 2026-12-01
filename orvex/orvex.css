@@ -177,3 +177,66 @@ nav a{color:#68677d}nav a:hover{color:#302849}
 .orvex-server-status{background:#f1f8f2;color:#426c49}
 .ad-placeholder{background:#faf9fd}
 @media(max-width:760px){.social-menu{background:rgba(255,255,255,.96)}}
+
+
+/* ORVEX clean white + green brand palette */
+:root{
+ --accent:#238b52;--accent2:#238b52;
+ --text:#202b24;--muted:#68766d;
+ --line:rgba(31,75,48,.13);
+ --shadow:0 16px 42px rgba(25,70,42,.08)
+}
+body{
+ color:#202b24;
+ background:radial-gradient(900px 500px at 8% -10%,rgba(57,160,94,.09),transparent 60%),radial-gradient(700px 420px at 96% 8%,rgba(57,160,94,.06),transparent 58%),#f7faf8
+}
+body:before{background-image:linear-gradient(rgba(40,90,55,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(40,90,55,.025) 1px,transparent 1px)}
+.nav{background:rgba(255,255,255,.94)}
+.nav .top-nav a{background:#f0f6f1;color:#466451}
+.nav .top-nav a:hover{background:#e3f1e7;color:#1f6b3d}
+#developerToggle{color:#216b3e;border-color:#cce4d3;background:#f3faf5}
+.community-hero{
+ background:linear-gradient(120deg,#fff 0%,#f2f8f3 100%);
+ border-color:#dcebe0
+}
+.community-hero h1{color:#202b24}
+.community-hero h1 span{color:#25834b}
+.community-hero p{color:#657269}
+.btn{background:#25834b;color:#fff;box-shadow:0 7px 20px rgba(37,131,75,.16)}
+.btn:hover{box-shadow:0 10px 25px rgba(37,131,75,.22)}
+.outline{background:#fff;color:#286b43;border:1px solid #d6e7da}
+.social-menu a:hover{background:#f0f7f2;color:#246b40}
+.social-menu a.active{background:#eaf5ed;color:#216b3e}
+.menu-icon{background:#edf5ef;color:#2e7949}
+.menu-icon,.orvex-mark{border-radius:9px}
+.orvex-mark{background:#25834b;color:#fff;box-shadow:0 5px 16px rgba(37,131,75,.17)}
+.logo-word{color:#202b24!important}
+.logo-sub{color:#718077!important}
+.profile-mini,.social-menu,.side-widget,.composer,.social-post,.messages-panel{background:#fff;border-color:#e2ebe4}
+.profile-mini p,.profile-stats,.profile-edit,.post-author small,.post-actions button,.widget-note,.trend small,.composer-bottom span{color:#718077}
+.profile-stats b,.post-author b,.post-comment b{color:#202b24}
+.post-content{color:#303d34}
+.post-actions button:hover,.post-actions button.liked{color:#238b52}
+.filter{background:#f1f6f2;color:#53645a;border-color:#e3ece5}
+.filter.active{background:#e7f4ea;color:#216b3e;border-color:#b9ddc4}
+.trend-icon{background:#edf6ef;color:#27814a}
+.interest-choices button.selected{background:#e6f3e9;border-color:#83bd95;color:#216b3e}
+.recommend-link{background:#f0f7f2;border-color:#d7eadc;color:#285d3b}
+.hashtag-chip{background:#eaf6ed;border-color:#cde7d3;color:#267443}
+.orvex-auth{background:#f0f8f2;border-bottom-color:#d9eadd}
+.orvex-auth input{background:#fff;color:#202b24;border-color:#d6e6da}
+.orvex-auth button{background:#25834b;color:#fff}
+.orvex-server-status{background:#f0f8f2;color:#326a43}
+.chat-list{background:#f8fbf8}
+.chat-list>input,.chat-compose input,.comment-entry input{background:#fff;color:#202b24;border-color:#e0e9e2}
+.contact.active,.contact:hover{background:#edf6ef}
+.bubble{background:#eef3ef;color:#29382e}
+.bubble.mine{background:#25834b;color:#fff}
+.ad-label,.kicker,.side-title,.field-meta{color:#27814a}
+.field-card.selected{border-color:#64a77a;background:#f4faf5;box-shadow:0 0 0 3px rgba(37,131,75,.07)}
+.field-card:hover{border-color:#9bc9a8}
+.steps button.active{border-color:#6caf80;color:#216b3e;background:#edf7ef}
+.field-buttons button:hover{background:#edf6ef;color:#216b3e}
+.primary{background:#25834b;color:#fff}
+body.light .community-hero h1 span{color:#25834b}
+@media(max-width:760px){.social-menu{background:rgba(255,255,255,.97)}}
