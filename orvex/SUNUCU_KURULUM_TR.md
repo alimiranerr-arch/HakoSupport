@@ -20,9 +20,12 @@ Bu işlem yalnızca Firestore güvenlik kurallarını ve sorgu indekslerini yay�
 - Gerçek, ortak Firestore gönderi akışı
 - Gönderi oluşturma, beğeni kaydı ve yorum kaydı
 - Gönderilerde hashtag alanı ve sunucu sorgulu hashtag keşfi
+- Takip etme ve takip edilenlerin canlı akışı
+- Katılımcı listesiyle korunan özel sohbetler ve canlı mesajlar
+- Firestore kurallarıyla kullanıcı başına 30 saniyelik gönderi sınırı
 
 ## Henüz açılmayanlar
 
-Fotoğraf/video yükleme için ortak medya deposu (R2), özel mesajlar, takip akışı, formlar, bildirimler ve yönetim/moderasyon API'leri henüz tamamlanmadı. Bu özellikler yerel taklit olarak çalıştırılmaz; sunucu uçları hazır olduğunda açılır.
+Fotoğraf/video yükleme için ortak medya deposu (R2), formlar, bildirimler ve yönetim/moderasyon API'leri henüz tamamlanmadı. Bu özellikler yerel taklit olarak çalıştırılmaz; sunucu uçları hazır olduğunda açılır.
 
 Ücretli plana otomatik geçiş yapılmaz. R2 veya Firebase kota sınırlarına ulaşılırsa yükleme/işlem durdurulup açık hata gösterilmelidir.
