@@ -19,10 +19,11 @@ jobs:
           node --check app.js
           node --check helpy.js
           node --check verify.js
-          node --check orvex/orvex.js
-          node --check orvex/social.js
           node --check orvex/clips.js
           node --check orvex/videos.js
+          node --input-type=module --check < orvex/server.js
+          node --input-type=module --check < orvex/hashtags.js
+          node --input-type=module --check < orvex/firebase-config.js
       - name: Install Functions dependencies
         run: npm --prefix functions install --no-audit --no-fund
       - name: Check Functions JavaScript syntax
