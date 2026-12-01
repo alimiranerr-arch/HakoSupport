@@ -11,7 +11,8 @@ const tagsOf=s=>[...new Set((String(s||"").match(/#[A-Za-z0-9_ğüşöçıİĞÜ
 let user=null,profile=null,stopFeed=null,stopChats=null,stopMessages=null,activeConversationId=null,filter="all";
 const safe=(tag,text)=>{const e=document.createElement(tag);e.className="";e.textContent=text;return e};
 function authUI(on){$("orvexLogin")?.classList.toggle("hidden",on);$("orvexLogout")?.classList.toggle("hidden",!on);if(on)$("orvexAuthPanel")?.classList.add("hidden");$("publishPost").disabled=!on||!$("postText").value.trim();$("displayName").disabled=!on;$("postText").disabled=!on;}
-function stop(){[stopFeed,stopChats,stopMessages].forEach(fn=>{if(fn)fn()});stopFeed=stopChats=stopMessages=null;activeConversationId=null}
+function stopFeedOnly(){if(stopFeed){stopFeed();stopFeed=null}}
+function stop(){stopFeedOnly();[stopChats,stopMessages].forEach(fn=>{if(fn)fn()});stopChats=stopMessages=null;activeConversationId=null}
 async function ensureProfile(u){
  const ref=doc(db,"orvexProfiles",u.uid),snap=await getDoc(ref);
  if(snap.exists())profile=snap.data();
@@ -42,11 +43,11 @@ function renderPosts(rows){
  }
 }
 function subscribeFeed(){
- stop();const constraints=[where("visibility","==","public"),orderBy("createdAt","desc"),limit(50)];
+ stopFeedOnly();const constraints=[where("visibility","==","public"),orderBy("createdAt","desc"),limit(50)];
  stopFeed=onSnapshot(query(collection(db,"orvexPosts"),...constraints),snap=>{const rows=snap.docs.map(d=>({id:d.id,...d.data()}));renderPosts(rows);status("Canlı sunucu bağlantısı · "+rows.length+" herkese açık gönderi")},e=>status("Akış sunucudan alınamadı: "+e.message,true));
 }
 function subscribeFollowingFeed(){
- stop();let postStops=[];
+ stopFeedOnly();let postStops=[];
  const followQuery=query(collection(db,"orvexFollows"),where("followerUid","==",user.uid));
  const followStop=onSnapshot(followQuery,snap=>{
   postStops.forEach(fn=>fn());postStops=[];
