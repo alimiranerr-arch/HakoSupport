@@ -8,10 +8,10 @@ const auth=getAuth(app),db=getFirestore(app),google=new GoogleAuthProvider();
 const $=id=>document.getElementById(id);
 const status=(s,bad=false)=>{const e=$("orvexServerStatus");if(e){e.textContent=s;e.classList.toggle("error",bad)}};
 const tagsOf=s=>[...new Set((String(s||"").match(/#[A-Za-z0-9_ğüşöçıİĞÜŞÖÇ]+/g)||[]).map(x=>x.slice(1).toLocaleLowerCase("tr-TR")))].slice(0,20);
-let user=null,profile=null,stopFeed=null,filter="all";
+let user=null,profile=null,stopFeed=null,stopChats=null,stopMessages=null,activeConversationId=null,filter="all";
 const safe=(tag,text)=>{const e=document.createElement(tag);e.className="";e.textContent=text;return e};
-function authUI(on){$("orvexLogin")?.classList.toggle("hidden",on);$("orvexLogout")?.classList.toggle("hidden",!on);if(on)$("orvexAuthPanel")?.classList.add("hidden");$("publishPost").disabled=!on||!$("postText").value.trim();$("orvexAccountLabel").textContent=on?(profile?.displayName||user.email||"Hesabım"):"Giriş yap";$("displayName").disabled=!on;$("postText").disabled=!on;}
-function stop(){if(stopFeed){stopFeed();stopFeed=null}}
+function authUI(on){$("orvexLogin")?.classList.toggle("hidden",on);$("orvexLogout")?.classList.toggle("hidden",!on);if(on)$("orvexAuthPanel")?.classList.add("hidden");$("publishPost").disabled=!on||!$("postText").value.trim();$("displayName").disabled=!on;$("postText").disabled=!on;}
+function stop(){[stopFeed,stopChats,stopMessages].forEach(fn=>{if(fn)fn()});stopFeed=stopChats=stopMessages=null;activeConversationId=null}
 async function ensureProfile(u){
  const ref=doc(db,"orvexProfiles",u.uid),snap=await getDoc(ref);
  if(snap.exists())profile=snap.data();
@@ -44,6 +44,53 @@ function subscribeFeed(){
  stop();const constraints=[where("visibility","==","public"),orderBy("createdAt","desc"),limit(50)];
  stopFeed=onSnapshot(query(collection(db,"orvexPosts"),...constraints),snap=>{const rows=snap.docs.map(d=>({id:d.id,...d.data()}));renderPosts(filter==="following"?[]:rows);status("Canlı sunucu bağlantısı · "+rows.length+" herkese açık gönderi")},e=>status("Akış sunucudan alınamadı: "+e.message,true));
 }
+
+function watchConversations(){
+ if(stopChats)stopChats();
+ const q=query(collection(db,"orvexConversations"),where("participants","array-contains",user.uid),orderBy("createdAt","desc"),limit(30));
+ stopChats=onSnapshot(q,snap=>{
+  const root=$("chatContacts");root.replaceChildren();
+  if(!snap.size){root.append(safe("p","Henüz sohbet yok."));return}
+  snap.forEach(d=>{
+   const data=d.data(),other=data.participants.find(x=>x!==user.uid);
+   getDoc(doc(db,"orvexProfiles",other)).then(ps=>{
+    const name=ps.exists()?ps.data().displayName:"ORVEX üyesi";
+    const btn=safe("button",name);btn.className="chat-contact";btn.dataset.name=name.toLocaleLowerCase("tr-TR");
+    btn.onclick=()=>openConversation(d.id,other,name);root.append(btn);
+   }).catch(()=>{});
+  });
+ },e=>status("Sohbet listesi alınamadı: "+e.message,true));
+}
+function openConversation(id,otherUid,otherName){
+ if(stopMessages)stopMessages();activeConversationId=id;
+ $("chatEmpty").classList.add("hidden");$("chatActive").classList.remove("hidden");
+ $("chatName").textContent=otherName;$("chatAvatar").textContent=(otherName[0]||"O").toUpperCase();$("chatStatus").textContent="Uçtan uca şifreleme etkin değil · Özel ORVEX sohbeti";
+ const q=query(collection(db,"orvexConversations",id,"messages"),orderBy("createdAt","asc"),limit(100));
+ stopMessages=onSnapshot(q,snap=>{const root=$("chatMessages");root.replaceChildren();snap.forEach(d=>{const m=d.data(),bubble=safe("div",m.text);bubble.className="bubble "+(m.senderUid===user.uid?"mine":"theirs");const time=safe("small",m.createdAt?.toDate?m.createdAt.toDate().toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}):"");bubble.append(time);root.append(bubble)});root.scrollTop=root.scrollHeight},e=>status("Mesajlar alınamadı: "+e.message,true));
+}
+$("newChatBtn").onclick=async()=>{
+ if(!user)return;const name=prompt("Sohbet başlatacağın kişinin ORVEX görünen adını yaz:");
+ if(!name?.trim())return;
+ try{
+  const matches=await getDocs(query(collection(db,"orvexProfiles"),where("displayName","==",name.trim()),limit(10)));
+  const people=matches.docs.filter(d=>d.id!==user.uid);
+  if(!people.length){status("Bu görünen adla kayıtlı kullanıcı bulunamadı.",true);return}
+  let target=people[0];
+  if(people.length>1){const choice=prompt("Birden fazla hesap bulundu. Kişi numarasını seç:\n"+people.map((d,i)=>(i+1)+". "+d.data().displayName+" · "+d.id.slice(0,6)).join("\n"));const n=Number(choice);if(!Number.isInteger(n)||n<1||n>people.length)return;target=people[n-1]}
+  const existing=await getDocs(query(collection(db,"orvexConversations"),where("participants","array-contains",user.uid)));
+  const found=existing.docs.find(d=>d.data().participants.includes(target.id));
+  const id=found?.id||[user.uid,target.id].sort().join("_");
+  if(!found)await setDoc(doc(db,"orvexConversations",id),{participants:[user.uid,target.id],createdBy:user.uid,createdAt:serverTimestamp()});
+  openConversation(id,target.id,target.data().displayName);watchConversations();
+ }catch(e){status("Sohbet başlatılamadı: "+e.message,true)}
+};
+$("chatForm").onsubmit=async e=>{
+ e.preventDefault();const text=$("chatInput").value.trim();if(!user||!activeConversationId||!text)return;
+ try{await addDoc(collection(db,"orvexConversations",activeConversationId,"messages"),{senderUid:user.uid,senderName:profile.displayName,text:text.slice(0,1000),createdAt:serverTimestamp()});$("chatInput").value=""}
+ catch(err){status("Mesaj gönderilemedi: "+err.message,true)}
+};
+$("chatSearch").oninput=()=>{const term=$("chatSearch").value.trim().toLocaleLowerCase("tr-TR");document.querySelectorAll(".chat-contact").forEach(b=>b.hidden=!b.dataset.name.includes(term))};
+
 $("orvexLogin").onclick=()=>{$("orvexAuthPanel").classList.toggle("hidden")};
 $("orvexGoogle").onclick=async()=>{try{await signInWithPopup(auth,google)}catch(e){status("Google girişi başarısız: "+e.message,true)}};
 $("orvexEmailLogin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("orvexEmail").value.trim(),$("orvexPassword").value)}catch(e){status("Giriş başarısız: "+e.message,true)}};
@@ -58,5 +105,5 @@ onAuthStateChanged(auth,async u=>{
  stop();user=u;profile=null;
  if(!u){authUI(false);status("Sunucuya bağlı ORVEX. Gönderileri görmek ve paylaşmak için giriş yap.");$("socialFeed").replaceChildren();return}
  if(!u.emailVerified){authUI(false);status("Bu hesap için e-posta doğrulaması gerekiyor. E-postanı doğrulayıp yeniden giriş yap.",true);await signOut(auth);return}
- try{await ensureProfile(u);authUI(true);subscribeFeed()}catch(e){authUI(false);status("Hesap profili sunucudan alınamadı: "+e.message,true)}
+ try{await ensureProfile(u);authUI(true);subscribeFeed();watchConversations()}catch(e){authUI(false);status("Hesap profili sunucudan alınamadı: "+e.message,true)}
 });
