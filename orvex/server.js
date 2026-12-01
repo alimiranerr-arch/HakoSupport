@@ -117,6 +117,34 @@ $("postText").addEventListener("input",()=>{$("charCount").textContent=$("postTe
 $("displayName").addEventListener("change",async()=>{if(!user||!profile)return;const displayName=$("displayName").value.trim().slice(0,32);if(displayName.length<2){$("displayName").value=profile.displayName;return}try{await setDoc(doc(db,"orvexProfiles",user.uid),{...profile,displayName,updatedAt:serverTimestamp()},{merge:true});profile.displayName=displayName;$("profileName").textContent=displayName;status("Profil sunucuya kaydedildi.")}catch(e){status("Profil kaydedilemedi: "+e.message,true)}});
 document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("active",x===b));if(filter==="following")subscribeFollowingFeed();else subscribeFeed()});
 $("themeBtn").onclick=()=>document.body.classList.toggle("light");
+
+$("openProfileSettings")?.addEventListener("click",()=>{
+ if(!user||!profile){status("Profil ayarları için önce giriş yapmalısın.",true);return}
+ $("settingsDisplayName").value=profile.displayName||"";
+ $("settingsBio").value=profile.bio||"";
+ $("profileSettingsStatus").textContent="";
+ $("profileSettingsModal").classList.remove("hidden");
+});
+$("closeProfileSettings")?.addEventListener("click",()=>$("profileSettingsModal").classList.add("hidden"));
+$("profileSettingsModal")?.addEventListener("click",e=>{if(e.target===$("profileSettingsModal"))$("profileSettingsModal").classList.add("hidden")});
+$("saveProfileSettings")?.addEventListener("click",async()=>{
+ if(!user||!profile)return;
+ const displayName=$("settingsDisplayName").value.trim().slice(0,32);
+ const bio=$("settingsBio").value.trim().slice(0,160);
+ if(displayName.length<2){$("profileSettingsStatus").textContent="Görünen ad en az 2 karakter olmalı.";return}
+ const save=$("saveProfileSettings");save.disabled=true;
+ try{
+  await setDoc(doc(db,"orvexProfiles",user.uid),{...profile,displayName,bio,updatedAt:serverTimestamp()},{merge:true});
+  profile={...profile,displayName,bio};
+  $("profileName").textContent=displayName;$("displayName").value=displayName;
+  $("profileAvatar").textContent=(displayName[0]||"O").toUpperCase();
+  $("composerAvatar").textContent=(displayName[0]||"O").toUpperCase();
+  $("profileSettingsStatus").textContent="Profil ayarları kaydedildi.";
+  status("Profil ayarları sunucuya kaydedildi.");
+ }catch(e){$("profileSettingsStatus").textContent="Kaydedilemedi: "+e.message}
+ finally{save.disabled=false}
+});
+
 onAuthStateChanged(auth,async u=>{
  stop();user=u;profile=null;
  if(!u){authUI(false);status("Sunucuya bağlı ORVEX. Gönderileri görmek ve paylaşmak için giriş yap.");$("socialFeed").replaceChildren();$("chatContacts").replaceChildren();$("chatMessages").replaceChildren();$("chatActive").classList.add("hidden");$("chatEmpty").classList.remove("hidden");return}
