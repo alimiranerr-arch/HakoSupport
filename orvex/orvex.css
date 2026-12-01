@@ -77,3 +77,51 @@ body:not(.developer-mode) #features{display:none!important}
 #developerToggle{white-space:nowrap;border-color:rgba(198,167,255,.35);color:#ddccff}
 body.developer-mode #developerToggle{background:rgba(198,167,255,.16);border-color:#c6a7ff}
 @media(max-width:720px){.nav-right{gap:6px}.nav-right button{padding:9px 10px;font-size:11px}}
+
+/* ORVEX watch-and-discover layout: simple, familiar navigation */
+.nav{height:64px;padding:0 clamp(14px,2.5vw,34px);gap:20px}
+.nav .top-nav{display:flex;align-items:center;gap:8px;margin-right:auto;margin-left:22px}
+.nav .top-nav a{padding:9px 13px;border-radius:999px;background:rgba(255,255,255,.045);font-size:12px;color:#d0cbd9}
+.nav .top-nav a:hover{background:rgba(198,167,255,.15);color:#fff}
+.nav-right{gap:8px}
+.wrap{width:min(1600px,100%);padding:24px clamp(14px,2.4vw,36px)}
+.community-hero{padding:23px 30px;border-radius:18px;margin-bottom:18px}
+.community-hero h1{font-size:clamp(27px,3.2vw,40px);letter-spacing:-1.5px;margin:7px 0}
+.community-hero p{font-size:12px;max-width:560px}
+.community-hero .btn{padding:11px 15px}
+.social-layout{grid-template-columns:205px minmax(0,1fr);gap:24px}
+.social-right{display:none}
+.social-left{top:82px}
+.profile-mini{padding:13px;border-radius:16px}
+.social-menu{margin-top:12px;padding:9px 7px;background:rgba(17,19,27,.72);border-radius:16px}
+.menu-caption{padding:8px 12px 7px;color:#777386;font-size:9px;font-weight:800;letter-spacing:1.8px}
+.social-menu a{gap:14px;padding:11px 12px;border-radius:11px;font-size:12px;color:#aaa6b8;transition:background .18s,color .18s,transform .18s}
+.social-menu a:hover{transform:translateX(2px);background:rgba(255,255,255,.055);color:#fff}
+.social-menu a.active{background:linear-gradient(100deg,rgba(198,167,255,.19),rgba(255,139,199,.08));color:#f1eaff;font-weight:800}
+.menu-icon{width:22px;height:22px;display:grid;place-items:center;border-radius:7px;background:rgba(255,255,255,.055);font-size:15px;color:#d3c1f4}
+.social-menu a.active .menu-icon{background:rgba(198,167,255,.2);color:#e3d3ff}
+.menu-divider{height:1px;background:var(--line);margin:9px 10px}
+.local-label{margin:13px 10px;font-size:9px}
+.feed-toolbar{margin-top:20px}
+.feed-toolbar h2{font-size:20px}
+.composer,.social-post{border-radius:16px}
+.social-post{transition:border-color .2s,transform .2s}
+.social-post:hover{border-color:rgba(198,167,255,.25);transform:translateY(-1px)}
+body.light .social-menu{background:#fff;box-shadow:0 5px 22px rgba(40,25,70,.05)}
+body.light .social-menu a.active{background:#f1eafa;color:#49366a}
+body.light .menu-icon{background:#f3eff8;color:#66517f}
+@media(max-width:760px){
+ .nav{height:60px;gap:8px}.nav .top-nav{display:none}
+ .wrap{padding:14px 12px}
+ .community-hero{padding:20px 18px}
+ .social-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+ .social-left{top:60px}
+ .profile-mini{display:none}
+ .social-menu{display:flex;overflow-x:auto;gap:4px;margin:0;padding:7px;position:sticky;top:60px;z-index:8;backdrop-filter:blur(18px);background:rgba(14,15,22,.94);border:1px solid var(--line);scrollbar-width:none}
+ .social-menu::-webkit-scrollbar{display:none}
+ .menu-caption,.menu-divider,.social-menu a[href="../error-codes.html"],.social-menu a#openStudioSide{display:none}
+ .social-menu a{flex:0 0 auto;display:flex;flex-direction:column;gap:4px;min-width:66px;padding:8px 9px;font-size:9px;text-align:center}
+ .menu-icon{width:25px;height:25px;font-size:14px}
+ .local-label{display:none}
+ .feed-toolbar{margin-top:18px}
+}
