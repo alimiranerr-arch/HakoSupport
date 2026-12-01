@@ -152,7 +152,8 @@ service cloud.firestore {
       && request.resource.data.hashtags is list
       && request.resource.data.hashtags.size()<=20
       && request.resource.data.visibility=='public'
-      && request.resource.data.createdAt==request.time;
+      && request.resource.data.createdAt==request.time
+      && getAfter(/databases/$(database)/documents/orvexRateLimits/$(request.auth.uid)).data.lastPostAt==request.time;
     allow update:if orvexMember() && resource.data.authorUid==request.auth.uid
       && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','hashtags','updatedAt'])
       && request.resource.data.text is string
@@ -185,6 +186,20 @@ service cloud.firestore {
       allow update:if false;
       allow delete:if orvexMember() && resource.data.authorUid==request.auth.uid;
     }
+  }
+  match /orvexRateLimits/{uid}{
+    allow read:if orvexMember() && request.auth.uid==uid;
+    allow create:if orvexMember() && request.auth.uid==uid
+      && request.resource.data.keys().hasOnly(['uid','lastPostAt'])
+      && request.resource.data.uid==uid
+      && request.resource.data.lastPostAt==request.time;
+    allow update:if orvexMember() && request.auth.uid==uid
+      && request.resource.data.keys().hasOnly(['uid','lastPostAt'])
+      && request.resource.data.uid==uid
+      && resource.data.lastPostAt is timestamp
+      && request.time>=resource.data.lastPostAt+duration.value(30,'s')
+      && request.resource.data.lastPostAt==request.time;
+    allow delete:if false;
   }
   match /orvexFollows/{followId}{
     allow read:if orvexMember();
