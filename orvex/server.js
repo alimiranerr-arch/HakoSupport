@@ -10,7 +10,7 @@ const status=(s,bad=false)=>{const e=$("orvexServerStatus");if(e){e.textContent=
 const tagsOf=s=>[...new Set((String(s||"").match(/#[A-Za-z0-9_ğüşöçıİĞÜŞÖÇ]+/g)||[]).map(x=>x.slice(1).toLocaleLowerCase("tr-TR")))].slice(0,20);
 let user=null,profile=null,stopFeed=null,filter="all";
 const safe=(tag,text)=>{const e=document.createElement(tag);e.className="";e.textContent=text;return e};
-function authUI(on){$("orvexLogin")?.classList.toggle("hidden",on);$("orvexLogout")?.classList.toggle("hidden",!on);$("publishPost").disabled=!on||!$("postText").value.trim();$("orvexAccountLabel").textContent=on?(profile?.displayName||user.email||"Hesabım"):"Giriş yap";$("displayName").disabled=!on;$("postText").disabled=!on;}
+function authUI(on){$("orvexLogin")?.classList.toggle("hidden",on);$("orvexLogout")?.classList.toggle("hidden",!on);if(on)$("orvexAuthPanel")?.classList.add("hidden");$("publishPost").disabled=!on||!$("postText").value.trim();$("orvexAccountLabel").textContent=on?(profile?.displayName||user.email||"Hesabım"):"Giriş yap";$("displayName").disabled=!on;$("postText").disabled=!on;}
 function stop(){if(stopFeed){stopFeed();stopFeed=null}}
 async function ensureProfile(u){
  const ref=doc(db,"orvexProfiles",u.uid),snap=await getDoc(ref);
