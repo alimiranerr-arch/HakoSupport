@@ -26,6 +26,7 @@ function renderPosts(rows){
   const head=document.createElement("div");head.className="post-head";
   const avatar=safe("div",(p.authorName||"O")[0].toUpperCase());avatar.className="avatar";
   const who=document.createElement("div");who.className="post-author";const name=safe("b",p.authorName||"ORVEX üyesi");const date=safe("small",p.createdAt?.toDate?p.createdAt.toDate().toLocaleString("tr-TR"):"Az önce");who.append(name,date);head.append(avatar,who);
+  if(user&&p.authorUid!==user.uid){const follow=safe("button","Takip et");follow.className="post-follow";const ref=doc(db,"orvexFollows",user.uid+"_"+p.authorUid);getDoc(ref).then(x=>follow.textContent=x.exists()?"Takiptesin":"＋ Takip et").catch(()=>{});follow.onclick=async()=>{try{const x=await getDoc(ref);if(x.exists())await deleteDoc(ref);else await setDoc(ref,{followerUid:user.uid,followedUid:p.authorUid,createdAt:serverTimestamp()});follow.textContent=x.exists()?"＋ Takip et":"Takiptesin";if(filter==="following")subscribeFollowingFeed()}catch(e){status("Takip işlemi başarısız: "+e.message,true)}};head.append(follow)}
   const body=safe("p",p.text);body.className="post-content";card.append(head,body);
   if(p.hashtags?.length){const row=document.createElement("div");row.className="post-hashtags";p.hashtags.forEach(t=>{const a=safe("a","#"+t);a.className="hashtag-chip";a.href="hashtags.html?tag="+encodeURIComponent(t)});row.append(...p.hashtags.map(t=>{const a=safe("a","#"+t);a.className="hashtag-chip";a.href="hashtags.html?tag="+encodeURIComponent(t);return a}));card.append(row)}
   const actions=document.createElement("div");actions.className="post-actions";
@@ -42,7 +43,21 @@ function renderPosts(rows){
 }
 function subscribeFeed(){
  stop();const constraints=[where("visibility","==","public"),orderBy("createdAt","desc"),limit(50)];
- stopFeed=onSnapshot(query(collection(db,"orvexPosts"),...constraints),snap=>{const rows=snap.docs.map(d=>({id:d.id,...d.data()}));renderPosts(filter==="following"?[]:rows);status("Canlı sunucu bağlantısı · "+rows.length+" herkese açık gönderi")},e=>status("Akış sunucudan alınamadı: "+e.message,true));
+ stopFeed=onSnapshot(query(collection(db,"orvexPosts"),...constraints),snap=>{const rows=snap.docs.map(d=>({id:d.id,...d.data()}));renderPosts(rows);status("Canlı sunucu bağlantısı · "+rows.length+" herkese açık gönderi")},e=>status("Akış sunucudan alınamadı: "+e.message,true));
+}
+function subscribeFollowingFeed(){
+ stop();let postStops=[];
+ const followQuery=query(collection(db,"orvexFollows"),where("followerUid","==",user.uid));
+ const followStop=onSnapshot(followQuery,snap=>{
+  postStops.forEach(fn=>fn());postStops=[];
+  const ids=snap.docs.map(d=>d.data().followedUid).filter(Boolean).slice(0,30);
+  if(!ids.length){renderPosts([]);status("Henüz kimseyi takip etmiyorsun.");return}
+  const batches=[];for(let i=0;i<ids.length;i+=10)batches.push(ids.slice(i,i+10));
+  const results=new Map();
+  const paint=()=>{const rows=[...results.values()].flat().sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));renderPosts(rows.slice(0,50));status("Takip akışı · "+rows.length+" gönderi")};
+  batches.forEach((group,index)=>{const q=query(collection(db,"orvexPosts"),where("visibility","==","public"),where("authorUid","in",group),orderBy("createdAt","desc"),limit(50));postStops.push(onSnapshot(q,s=>{results.set(index,s.docs.map(d=>({id:d.id,...d.data()})));paint()},e=>status("Takip akışı alınamadı: "+e.message,true)))});
+ },e=>status("Takip listesi alınamadı: "+e.message,true));
+ stopFeed=()=>{followStop();postStops.forEach(fn=>fn())};
 }
 
 function watchConversations(){
@@ -99,7 +114,7 @@ $("orvexLogout").onclick=()=>signOut(auth);
 $("publishPost").onclick=async()=>{const text=$("postText").value.trim();if(!user||!user.emailVerified){status("Paylaşım için doğrulanmış hesapla giriş yapmalısın.",true);return}if(!text)return;try{const batch=writeBatch(db),postRef=doc(collection(db,"orvexPosts"));batch.set(postRef,{authorUid:user.uid,authorName:profile.displayName,text,hashtags:tagsOf(text),visibility:"public",createdAt:serverTimestamp()});batch.set(doc(db,"orvexRateLimits",user.uid),{uid:user.uid,lastPostAt:serverTimestamp()},{merge:true});await batch.commit();$("postText").value="";$("charCount").textContent="0 / 700";$("publishPost").disabled=true;status("Gönderin ORVEX sunucusunda yayınlandı.")}catch(e){status("Gönderi yayınlanamadı (30 saniyelik paylaşım sınırı olabilir): "+e.message,true)}};
 $("postText").addEventListener("input",()=>{$("charCount").textContent=$("postText").value.length+" / 700";$("publishPost").disabled=!user||!user.emailVerified||!$("postText").value.trim()});
 $("displayName").addEventListener("change",async()=>{if(!user||!profile)return;const displayName=$("displayName").value.trim().slice(0,32);if(displayName.length<2){$("displayName").value=profile.displayName;return}try{await setDoc(doc(db,"orvexProfiles",user.uid),{...profile,displayName,updatedAt:serverTimestamp()},{merge:true});profile.displayName=displayName;$("profileName").textContent=displayName;status("Profil sunucuya kaydedildi.")}catch(e){status("Profil kaydedilemedi: "+e.message,true)}});
-document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("active",x===b));if(filter==="following")status("Takip akışı sunucu tarafı takip sorgusu tamamlanana kadar kapalı.",true);else subscribeFeed()});
+document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("active",x===b));if(filter==="following")subscribeFollowingFeed();else subscribeFeed()});
 $("themeBtn").onclick=()=>document.body.classList.toggle("light");
 onAuthStateChanged(auth,async u=>{
  stop();user=u;profile=null;
