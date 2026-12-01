@@ -240,3 +240,96 @@ body:before{background-image:linear-gradient(rgba(40,90,55,.025) 1px,transparent
 .primary{background:#25834b;color:#fff}
 body.light .community-hero h1 span{color:#25834b}
 @media(max-width:760px){.social-menu{background:rgba(255,255,255,.97)}}
+
+
+/* FINAL PALETTE OVERRIDE — no purple, pink or black UI surfaces */
+:root{
+ color-scheme:light!important;
+ --bg:#f7faf8!important;--panel:#fff!important;--panel2:#f4f8f5!important;
+ --line:#e0e9e2!important;--text:#243329!important;--muted:#6d7b71!important;
+ --accent:#27834b!important;--accent2:#27834b!important;
+ --shadow:0 10px 30px rgba(35,75,48,.07)!important
+}
+html,body{background:#f7faf8!important;color:#243329!important}
+body:before{opacity:.35!important}
+.nav,.orvex-auth,.orvex-server-status{background:#fff!important;color:#243329!important;border-color:#e2ebe4!important}
+.logo,.logo-word,.logo-sub{color:#243329!important}
+.orvex-mark{background:#27834b!important;color:#fff!important}
+.nav nav a,.nav .top-nav a{background:transparent!important;color:#526459!important}
+.nav nav a:hover,.nav .top-nav a:hover{background:#edf6ef!important;color:#216b3e!important}
+#developerToggle{background:#f1f8f3!important;color:#216b3e!important;border:1px solid #cfe3d4!important}
+.hero,.community-hero{
+ background:#fff!important;color:#243329!important;border:1px solid #e1ebe3!important;
+ box-shadow:0 10px 30px rgba(35,75,48,.06)!important
+}
+.hero:after{color:rgba(39,131,75,.05)!important}
+.hero h1,.community-hero h1{background:none!important;color:#243329!important;-webkit-text-fill-color:#243329!important}
+.hero h1 span,.community-hero h1 span{color:#27834b!important;-webkit-text-fill-color:#27834b!important}
+.hero p,.community-hero p,.hero small{color:#68776d!important}
+.kicker,.side-title,.field-meta,.ad-label{color:#27834b!important}
+.btn,.primary,.orvex-auth button{
+ background:#27834b!important;color:#fff!important;border:1px solid #27834b!important;
+ box-shadow:none!important
+}
+.btn:hover,.primary:hover,.orvex-auth button:hover{background:#1f713f!important;color:#fff!important}
+.outline,.ghost{background:#fff!important;color:#286b43!important;border:1px solid #d7e6da!important}
+.sidebar,.inspector,.workspace,.profile-mini,.social-menu,.side-widget,.composer,.social-post,.messages-panel,.feature-grid article,.modal-card{
+ background:#fff!important;color:#243329!important;border:1px solid #e1eae3!important;
+ box-shadow:0 8px 25px rgba(35,75,48,.045)!important
+}
+.social-menu a,.profile-edit,.profile-stats,.profile-mini p,.widget-note,.trend small,
+.post-author small,.composer-bottom span,.post-actions button,.inspector .muted,
+.sidebar label,.inspector label,.studio-heading p,.local-note,.chat-empty{color:#6d7b71!important}
+.social-menu a.active,.social-menu a:hover,.contact.active,.contact:hover{
+ background:#eaf5ed!important;color:#216b3e!important
+}
+.menu-icon,.trend-icon,.interest-choices button.selected{
+ background:#edf6ef!important;color:#27834b!important;border-color:#d4e8d9!important
+}
+.menu-divider{background:#e4ece6!important}
+.profile-stats b,.post-author b,.post-comment b,.widget-title,.feed-toolbar h2,
+.studio-heading h2,.workspace h2,.feature-grid b,.modal-head h2{color:#243329!important}
+.composer textarea,.post-content,.contact,.modal-card,.modal-card label{color:#344238!important}
+input,textarea,select,.sidebar input,.sidebar textarea,.sidebar select,
+.inspector input,.inspector textarea,.inspector select,
+.field-card input,.field-card textarea,.field-card select,
+.modal-card input,.modal-card textarea,.modal-card select,
+.chat-list>input,.chat-compose input,.comment-entry input,.profile-edit input{
+ background:#fff!important;color:#243329!important;border:1px solid #dce7de!important
+}
+input::placeholder,textarea::placeholder{color:#929e95!important}
+.field-card{background:#fff!important;color:#243329!important;border-color:#e2ebe4!important}
+.field-card p,.feature-grid p{color:#6d7b71!important}
+.field-card.selected{background:#f1f8f3!important;border-color:#7db58c!important}
+.empty{background:#f8fbf9!important;color:#738077!important;border-color:#cbdccf!important}
+.field-buttons button,.wide,.steps button,.filter,.interest-choices button{
+ background:#f5f8f5!important;color:#526459!important;border:1px solid #e1eae3!important
+}
+.field-buttons button:hover,.steps button.active,.filter.active{
+ background:#eaf5ed!important;color:#216b3e!important;border-color:#bcd9c4!important
+}
+.recommend-link{background:#f1f8f3!important;color:#286b43!important;border-color:#d5e7d9!important}
+.hashtag-chip{background:#eaf6ed!important;color:#267443!important;border-color:#cde7d3!important}
+.post-actions{border-color:#e5ece6!important}
+.post-actions button:hover,.post-actions button.liked{color:#27834b!important}
+.post-comments,.chat-head,.chat-compose,.chat-list{border-color:#e5ece6!important}
+.chat-list{background:#f8fbf8!important}
+.bubble{background:#eef3ef!important;color:#344238!important}
+.bubble.mine{background:#27834b!important;color:#fff!important}
+.modal{background:rgba(30,48,35,.32)!important}
+.ad-placeholder,.reel-preview-wrap{background:#f8fbf9!important;border-color:#dfe9e1!important}
+.reel-frame{background:#f0f6f1!important;border-color:#d5e5d9!important;box-shadow:0 8px 24px rgba(35,75,48,.08)!important}
+.reel-frame span{color:#39734d!important}
+.reel-frame:before,.reel-frame:after{color:#39734d!important;text-shadow:none!important}
+.orvex-server-status.error{background:#fff3f1!important;color:#a33b2e!important}
+footer{background:#fff!important;color:#718077!important;border-color:#e5ece6!important}
+body.light,body.light .nav,body.light .hero,body.light .community-hero,
+body.light .sidebar,body.light .inspector,body.light .workspace,
+body.light .profile-mini,body.light .social-menu,body.light .side-widget,
+body.light .composer,body.light .social-post,body.light .messages-panel,
+body.light .feature-grid article,body.light .modal-card{
+ background:#fff!important;color:#243329!important
+}
+body.light .hero h1,body.light .community-hero h1{background:none!important;color:#243329!important;-webkit-text-fill-color:#243329!important}
+body.light .hero p,body.light .community-hero p,body.light .post-content,
+body.light .field-card p,body.light .feature-grid p{color:#68776d!important}
