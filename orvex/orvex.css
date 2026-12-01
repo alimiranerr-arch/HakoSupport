@@ -351,3 +351,78 @@ body.light .field-card p,body.light .feature-grid p{color:#68776d!important}
 .profile-settings-card input,.profile-settings-card textarea{display:block;width:100%;margin-top:7px;padding:11px 12px;background:#fff!important;color:#243329!important;border:1px solid #dce7de!important;border-radius:10px}
 .settings-note{color:#718077;font-size:11px;line-height:1.6}
 .settings-actions{display:flex;justify-content:flex-end;margin-top:16px}
+
+
+/* ORVEX THEME SYSTEM — white mode and black mode */
+.logo{background:#fff!important;color:#243329!important;border-color:#dce7de!important}
+.logo-word{color:#27834b!important}.logo-sub{color:#718077!important}
+body.light{color-scheme:light!important}
+body.dark{
+ color-scheme:dark!important;
+ --bg:#090d0a!important;--panel:#111813!important;--panel2:#17221a!important;
+ --line:#29372d!important;--text:#edf5ef!important;--muted:#a0b1a4!important;
+ background:#090d0a!important;color:#edf5ef!important
+}
+html:has(body.dark),body.dark{background:#090d0a!important;color:#edf5ef!important}
+body.dark:before{opacity:.12!important}
+body.dark .nav,body.dark .orvex-auth,body.dark .orvex-server-status,
+body.dark footer{background:#101811!important;color:#edf5ef!important;border-color:#29372d!important}
+body.dark .logo{background:#101811!important;border-color:#36523d!important}
+body.dark .logo-word,body.dark .logo-sub{color:#edf5ef!important}
+body.dark .nav nav a,body.dark .nav .top-nav a{color:#c2d2c6!important}
+body.dark .hero,body.dark .community-hero,body.dark .sidebar,body.dark .inspector,
+body.dark .workspace,body.dark .profile-mini,body.dark .social-menu,
+body.dark .side-widget,body.dark .composer,body.dark .social-post,
+body.dark .messages-panel,body.dark .feature-grid article,body.dark .modal-card{
+ background:#111a14!important;color:#edf5ef!important;border-color:#293b2e!important;
+ box-shadow:0 10px 30px rgba(0,0,0,.22)!important
+}
+body.dark .hero h1,body.dark .community-hero h1,body.dark .feed-toolbar h2,
+body.dark .profile-mini h2,body.dark .widget-title,body.dark .studio-heading h2,
+body.dark .workspace h2,body.dark .modal-head h2,body.dark .feature-grid b,
+body.dark .profile-stats b,body.dark .post-author b{color:#edf5ef!important;-webkit-text-fill-color:#edf5ef!important}
+body.dark .hero p,body.dark .community-hero p,body.dark .profile-mini p,
+body.dark .profile-edit,body.dark .profile-stats,body.dark .widget-note,
+body.dark .post-author small,body.dark .post-content,body.dark .composer-bottom span,
+body.dark .post-actions button,body.dark .inspector .muted,body.dark .sidebar label,
+body.dark .inspector label,body.dark .studio-heading p,body.dark .local-note,
+body.dark .chat-empty,body.dark .feature-grid p,body.dark .settings-note,
+body.dark .modal-card label{color:#a0b1a4!important}
+body.dark input,body.dark textarea,body.dark select,
+body.dark .sidebar input,body.dark .sidebar textarea,body.dark .sidebar select,
+body.dark .inspector input,body.dark .inspector textarea,body.dark .inspector select,
+body.dark .field-card input,body.dark .field-card textarea,body.dark .field-card select,
+body.dark .modal-card input,body.dark .modal-card textarea,body.dark .modal-card select,
+body.dark .chat-list>input,body.dark .chat-compose input,body.dark .comment-entry input,
+body.dark .profile-edit input{
+ background:#0b120d!important;color:#edf5ef!important;border-color:#344638!important
+}
+body.dark input::placeholder,body.dark textarea::placeholder{color:#809286!important}
+body.dark .field-card,body.dark .chat-list,body.dark .ad-placeholder,
+body.dark .reel-preview-wrap,body.dark .reel-frame{background:#142018!important;color:#edf5ef!important;border-color:#293b2e!important}
+body.dark .field-card p{color:#a0b1a4!important}
+body.dark .field-buttons button,body.dark .wide,body.dark .steps button,
+body.dark .filter,body.dark .interest-choices button,body.dark .outline,
+body.dark .ghost,body.dark .profile-settings-btn{
+ background:#17241a!important;color:#cce5d1!important;border-color:#36523d!important
+}
+body.dark .social-menu a{color:#b9cbbd!important}
+body.dark .social-menu a.active,body.dark .social-menu a:hover,
+body.dark .contact.active,body.dark .contact:hover,
+body.dark .steps button.active,body.dark .filter.active{
+ background:#203b27!important;color:#b9edc5!important;border-color:#3e704a!important
+}
+body.dark .menu-divider,body.dark .post-actions,body.dark .post-comments,
+body.dark .chat-head,body.dark .chat-compose{border-color:#293b2e!important}
+body.dark .bubble{background:#203027!important;color:#edf5ef!important}
+body.dark .bubble.mine,body.dark .btn,body.dark .primary,
+body.dark .orvex-auth button,body.dark .profile-mini button{
+ background:#27834b!important;color:#fff!important;border-color:#27834b!important
+}
+body.dark .hashtag-chip,body.dark .recommend-link{
+ background:#1a3020!important;color:#a9e4b6!important;border-color:#365b3e!important
+}
+body.dark .modal{background:rgba(0,0,0,.78)!important}
+body.dark .avatar,body.dark .nav-avatar,body.dark .avatar-large{
+ background:#27834b!important;color:#fff!important
+}
