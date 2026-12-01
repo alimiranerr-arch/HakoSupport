@@ -18,7 +18,9 @@ Bu işlem yalnızca Firestore güvenlik kurallarını ve sorgu indekslerini yay�
 - Firebase Authentication: Google ve e-posta/şifre girişi
 - E-posta doğrulaması zorunlu
 - Gerçek, ortak Firestore gönderi akışı
-- Gönderi oluşturma, beğeni kaydı ve yorum kaydı
+- Takip sistemi ve takip edilenlerin canlı akışı
+- Yalnızca iki katılımcının erişebildiği özel sohbetler ve canlı mesajlar
+- Gönderi oluşturma, beğeni kaydı ve yorum kaydı; gönderiler arasında 30 saniyelik sunucu kuralı
 - Gönderilerde hashtag alanı ve sunucu sorgulu hashtag keşfi
 - Takip etme ve takip edilenlerin canlı akışı
 - Katılımcı listesiyle korunan özel sohbetler ve canlı mesajlar
