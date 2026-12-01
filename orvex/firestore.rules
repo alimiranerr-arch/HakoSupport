@@ -201,6 +201,33 @@ service cloud.firestore {
       && request.resource.data.lastPostAt==request.time;
     allow delete:if false;
   }
+  match /orvexConversations/{conversationId}{
+    allow read:if orvexMember() && request.auth.uid in resource.data.participants;
+    allow create:if orvexMember()
+      && request.resource.data.keys().hasOnly(['participants','createdBy','createdAt'])
+      && request.resource.data.participants is list
+      && request.resource.data.participants.size()==2
+      && request.auth.uid in request.resource.data.participants
+      && request.resource.data.participants[0]!=request.resource.data.participants[1]
+      && request.resource.data.createdBy==request.auth.uid
+      && request.resource.data.createdAt==request.time;
+    allow update,delete:if false;
+    match /messages/{messageId}{
+      allow read:if orvexMember() && request.auth.uid in get(/databases/$(database)/documents/orvexConversations/$(conversationId)).data.participants;
+      allow create:if orvexMember()
+        && request.auth.uid in get(/databases/$(database)/documents/orvexConversations/$(conversationId)).data.participants
+        && request.resource.data.keys().hasOnly(['senderUid','senderName','text','createdAt'])
+        && request.resource.data.senderUid==request.auth.uid
+        && request.resource.data.senderName is string
+        && request.resource.data.senderName.size()>=2
+        && request.resource.data.senderName.size()<=32
+        && request.resource.data.text is string
+        && request.resource.data.text.size()>=1
+        && request.resource.data.text.size()<=1000
+        && request.resource.data.createdAt==request.time;
+      allow update,delete:if false;
+    }
+  }
   match /orvexFollows/{followId}{
     allow read:if orvexMember();
     allow create:if orvexMember()
