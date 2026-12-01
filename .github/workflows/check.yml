@@ -28,5 +28,7 @@ jobs:
         run: npm --prefix functions install --no-audit --no-fund
       - name: Check Functions JavaScript syntax
         run: node --check functions/index.js
-      - name: Compile Firestore rules in emulator
-        run: npx --yes firebase-tools emulators:exec --only firestore --project demo-hako-support-check "echo Firestore rules compiled"
+      - name: Compile HakoSupport Firestore rules in emulator
+        run: npx --yes firebase-tools emulators:exec --only firestore --project demo-hako-support-check "echo HakoSupport Firestore rules compiled"
+      - name: Compile ORVEX Firestore rules in emulator
+        run: cd orvex && npx --yes firebase-tools emulators:exec --only firestore --project demo-orvex-check "echo ORVEX Firestore rules compiled"
