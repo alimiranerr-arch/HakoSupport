@@ -333,3 +333,11 @@ body.light .feature-grid article,body.light .modal-card{
 body.light .hero h1,body.light .community-hero h1{background:none!important;color:#243329!important;-webkit-text-fill-color:#243329!important}
 body.light .hero p,body.light .community-hero p,body.light .post-content,
 body.light .field-card p,body.light .feature-grid p{color:#68776d!important}
+
+
+/* PROFILE AREA — enforce the white + green palette */
+.avatar,.nav-avatar,.avatar-large{background:#27834b!important;background-image:none!important;color:#fff!important;border:1px solid #d8eadc!important;box-shadow:none!important}
+.profile-mini,.profile-mini *{--accent:#27834b!important}
+.profile-mini .profile-stats b,.profile-mini h2,.profile-edit{color:#243329!important}
+.profile-edit input,.profile-mini input,.profile-mini textarea,.profile-mini select{background:#fff!important;color:#243329!important;border-color:#dce7de!important}
+.profile-mini button,.profile-edit button{background:#27834b!important;color:#fff!important;border-color:#27834b!important}
