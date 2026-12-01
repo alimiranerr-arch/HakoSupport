@@ -426,3 +426,40 @@ body.dark .modal{background:rgba(0,0,0,.78)!important}
 body.dark .avatar,body.dark .nav-avatar,body.dark .avatar-large{
  background:#27834b!important;color:#fff!important
 }
+
+/* ORVEX unified green palette — remove legacy purple/pink accents */
+:root{--accent:#79d65b;--accent2:#a8f06d;--good:#a8f06d}
+body{background:radial-gradient(900px 500px at 8% -10%,rgba(91,190,92,.13),transparent 60%),radial-gradient(700px 420px at 96% 8%,rgba(168,240,109,.08),transparent 58%),var(--bg)}
+body.light{background:radial-gradient(900px 500px at 8% -10%,rgba(91,190,92,.12),transparent 60%),radial-gradient(700px 420px at 96% 8%,rgba(168,240,109,.08),transparent 58%),#f4f8f2}
+.hero{border-color:rgba(120,190,105,.24);background:radial-gradient(ellipse at 78% 5%,rgba(100,190,90,.2),transparent 36%),radial-gradient(ellipse at 96% 90%,rgba(168,240,109,.1),transparent 35%),linear-gradient(135deg,#142018 0%,#101812 52%,#121b14 100%)}
+.hero h1{background:linear-gradient(100deg,#fff 8%,#c9f2bb 55%,#a8f06d 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kicker,.side-title,.field-meta{color:#a8f06d}
+.btn,.primary{background:linear-gradient(110deg,#a8f06d,#70cf65);color:#102012;box-shadow:0 8px 28px rgba(120,210,100,.16)}
+.btn:hover{box-shadow:0 13px 35px rgba(120,210,100,.22)}
+button:hover{border-color:rgba(168,240,109,.55)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline-color:#8ddd69}
+.sidebar input:focus,.sidebar textarea:focus,.sidebar select:focus,.inspector input:focus,.inspector textarea:focus,.inspector select:focus{border-color:#8ddd69;box-shadow:0 0 0 3px rgba(141,221,105,.12)}
+.field-buttons button:hover{background:rgba(168,240,109,.12)}
+.steps button.active{border-color:#8ddd69;color:#baf39d;background:rgba(168,240,109,.12)}
+.empty{border-color:rgba(168,240,109,.32);background:rgba(168,240,109,.025)}
+.field-card:hover{border-color:rgba(168,240,109,.4)}
+.field-card.selected{border-color:#8ddd69;background:rgba(168,240,109,.07);box-shadow:0 0 0 3px rgba(168,240,109,.07)}
+.inspector input[type=checkbox]{accent-color:#8ddd69}
+.feature-grid article:hover{border-color:rgba(168,240,109,.35)}
+.community-hero{border-color:rgba(120,190,105,.24);background:radial-gradient(ellipse at 80% 0%,rgba(100,190,90,.18),transparent 42%),linear-gradient(125deg,#142018,#101812)}
+.community-hero h1 span{color:#a8f06d}
+.nav-avatar,.avatar{background:linear-gradient(135deg,#a8f06d,#63c878);color:#102012}
+.social-menu a.active,.social-menu a:hover{background:rgba(168,240,109,.1);color:#c9f2bb}
+.trend-icon{background:rgba(168,240,109,.12);color:#a8f06d}
+.post-actions button:hover,.post-actions button.liked{color:#a8f06d}
+.filter.active{background:rgba(168,240,109,.15);border-color:rgba(168,240,109,.45);color:#c9f2bb}
+body.light .hero{background:radial-gradient(ellipse at 78% 5%,rgba(100,190,90,.16),transparent 36%),linear-gradient(130deg,#fff,#edf7e9);border-color:rgba(85,150,75,.2)}
+body.light .hero h1{background:linear-gradient(100deg,#1d3420,#438b3d 60%,#6eae48);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.light .community-hero{background:linear-gradient(125deg,#fff,#edf7e9)}
+body.light .community-hero h1 span{color:#438b3d}
+body.light .field-card.selected{background:#f1faed}
+body.light .filter.active{background:#e7f6df;color:#326b30}
+body.light .social-menu a.active,body.light .social-menu a:hover{background:#edf8e9;color:#326b30}
+body.light .trend-icon{background:#edf8e9;color:#438b3d}
+.reel-frame{background:radial-gradient(circle at 50% 35%,rgba(168,240,109,.14),transparent 48%),linear-gradient(160deg,#1b2b1c,#090f0a 75%);border-color:rgba(168,240,109,.25)}
+body.light .reel-frame{border-color:rgba(85,150,75,.3)}
