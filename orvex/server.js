@@ -119,7 +119,7 @@ document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{filter=b.da
 $("themeBtn").onclick=()=>document.body.classList.toggle("light");
 onAuthStateChanged(auth,async u=>{
  stop();user=u;profile=null;
- if(!u){authUI(false);status("Sunucuya bağlı ORVEX. Gönderileri görmek ve paylaşmak için giriş yap.");$("socialFeed").replaceChildren();return}
+ if(!u){authUI(false);status("Sunucuya bağlı ORVEX. Gönderileri görmek ve paylaşmak için giriş yap.");$("socialFeed").replaceChildren();$("chatContacts").replaceChildren();$("chatMessages").replaceChildren();$("chatActive").classList.add("hidden");$("chatEmpty").classList.remove("hidden");return}
  if(!u.emailVerified){authUI(false);status("Bu hesap için e-posta doğrulaması gerekiyor. E-postanı doğrulayıp yeniden giriş yap.",true);await signOut(auth);return}
  try{await ensureProfile(u);authUI(true);subscribeFeed();watchConversations()}catch(e){authUI(false);status("Hesap profili sunucudan alınamadı: "+e.message,true)}
 });
