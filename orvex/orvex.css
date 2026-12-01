@@ -125,3 +125,55 @@ body.light .menu-icon{background:#f3eff8;color:#66517f}
  .local-label{display:none}
  .feed-toolbar{margin-top:18px}
 }
+
+
+/* ORVEX brighter default theme: airy, readable, still colorful */
+:root{
+ color-scheme:light;
+ --bg:#f4f6fb;
+ --panel:#ffffff;
+ --panel2:#f8f9fd;
+ --line:rgba(35,39,60,.11);
+ --text:#242438;
+ --muted:#74758a;
+ --accent:#8060d8;
+ --accent2:#e875ad;
+ --shadow:0 18px 55px rgba(48,42,83,.09)
+}
+body{
+ background:radial-gradient(900px 500px at 8% -10%,rgba(155,126,255,.16),transparent 60%),radial-gradient(700px 420px at 96% 8%,rgba(255,153,203,.14),transparent 58%),#f4f6fb;
+ color:#242438
+}
+body:before{background-image:linear-gradient(rgba(70,65,100,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(70,65,100,.035) 1px,transparent 1px)}
+.nav{background:rgba(255,255,255,.9);border-bottom-color:rgba(35,39,60,.09);box-shadow:0 3px 18px rgba(45,38,80,.04)}
+nav a{color:#68677d}nav a:hover{color:#302849}
+.nav .top-nav a{background:#f1eff8;color:#5b5270}.nav .top-nav a:hover{background:#e8e1f8;color:#47356c}
+#developerToggle{color:#6548a6;border-color:#d9c9f4;background:#f7f2ff}
+.community-hero{
+ background:radial-gradient(ellipse at 82% 0%,rgba(196,174,255,.34),transparent 42%),linear-gradient(125deg,#fff 0%,#f3edff 58%,#fff1f7 100%);
+ border-color:rgba(128,96,216,.18);box-shadow:0 12px 35px rgba(57,43,91,.07)
+}
+.community-hero h1{color:#29223c}.community-hero h1 span{color:#805bd1}
+.community-hero p{color:#69647a}
+.social-menu,.profile-mini,.side-widget,.composer,.social-post,.messages-panel{
+ background:#fff;border-color:rgba(35,39,60,.1);box-shadow:0 8px 28px rgba(45,38,80,.045)
+}
+.social-menu a{color:#6c6a80}.social-menu a:hover{background:#f5f1fc;color:#49366c}
+.social-menu a.active{background:linear-gradient(100deg,#eee7fc,#fff0f7);color:#513b80}
+.menu-icon{background:#f2eff8;color:#735aa5}
+.profile-mini p,.profile-stats,.profile-edit,.post-author small,.post-actions button,.widget-note,.trend small,.composer-bottom span,.studio-heading p{color:#77758a}
+.profile-stats b,.post-author b,.post-comment b{color:#29263a}
+.composer textarea{color:#29263a}.composer textarea::placeholder{color:#9a98aa}
+.post-content{color:#343247}
+.post-actions{border-top-color:#eeedf3}.post-actions button:hover,.post-actions button.liked{color:#c34d8d}
+.feed-toolbar h2,.studio-heading h2{color:#28243a}
+.filter{background:#f0eef6;color:#625b73;border-color:#e8e4ef}.filter.active{background:#eee5ff;color:#6546a5;border-color:#d7c5fa}
+.trend{border-top-color:#efedf4}.trend-icon{background:#f1ebfc;color:#7858bc}
+.messages-panel{background:#fff}.chat-list{background:#faf9fd}.chat-list>input,.chat-compose input,.comment-entry input{background:#fff;color:#29263a;border-color:#e5e2ed}
+.chat-empty{color:#89869a}.chat-head small,.contact-info small,.local-note{color:#858196}
+.contact{color:#39354b}.contact.active,.contact:hover{background:#f2edfb}
+.bubble{background:#efedf5;color:#342e43}.bubble.mine{background:linear-gradient(120deg,#d8c8fb,#f7c8df);color:#34243d}
+.orvex-auth{background:#f0f8f1;border-bottom-color:#d6ead9}.orvex-auth input{background:#fff;color:#242438;border-color:#d4e5d7}
+.orvex-server-status{background:#f1f8f2;color:#426c49}
+.ad-placeholder{background:#faf9fd}
+@media(max-width:760px){.social-menu{background:rgba(255,255,255,.96)}}
