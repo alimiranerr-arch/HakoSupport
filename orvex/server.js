@@ -55,7 +55,7 @@ function watchConversations(){
    const data=d.data(),other=data.participants.find(x=>x!==user.uid);
    getDoc(doc(db,"orvexProfiles",other)).then(ps=>{
     const name=ps.exists()?ps.data().displayName:"ORVEX üyesi";
-    const btn=safe("button",name);btn.className="chat-contact";btn.dataset.name=name.toLocaleLowerCase("tr-TR");
+    const btn=safe("button",name);btn.className="contact chat-contact";btn.dataset.name=name.toLocaleLowerCase("tr-TR");
     btn.onclick=()=>openConversation(d.id,other,name);root.append(btn);
    }).catch(()=>{});
   });
