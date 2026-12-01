@@ -1,13 +1,15 @@
 # ORVEX sunucu etkinleştirmesi
 
-ORVEX, `hakomatonline261` Firebase projesini kullanır. Bu klasördeki kurallar ana MatHako kurallarını korur ve ORVEX koleksiyonları için doğrulanmış hesap erişimini ekler.
+ORVEX, `hakomatonline261` Firebase projesini kullanır. Bu klasördeki Firestore kuralları mevcut MatHako kurallarını korur ve ORVEX koleksiyonlarını güvenli şekilde ekler.
 
 ## Bir defalık etkinleştirme
 
-Windows PowerShell'de HakoSupport deposunun içindeki ORVEX klasörüne gir:
+Windows PowerShell'de:
 
 ```powershell
-cd C:\Users\alimi\HakoSupport\orvex
+cd C:\Users\alimi\HakoSupport
+git pull origin main
+cd .\orvex
 firebase.cmd deploy --only firestore:rules,firestore:indexes --project hakomatonline261
 ```
 
@@ -18,13 +20,11 @@ Bu işlem yalnızca Firestore güvenlik kurallarını ve sorgu indekslerini yay�
 - Firebase Authentication: Google ve e-posta/şifre girişi
 - E-posta doğrulaması zorunlu
 - Gerçek, ortak Firestore gönderi akışı
-- Takip sistemi ve takip edilenlerin canlı akışı
-- Yalnızca iki katılımcının erişebildiği özel sohbetler ve canlı mesajlar
-- Gönderi oluşturma, beğeni kaydı ve yorum kaydı; gönderiler arasında 30 saniyelik sunucu kuralı
-- Gönderilerde hashtag alanı ve sunucu sorgulu hashtag keşfi
+- Gönderi oluşturma, beğeniler ve yorumlar
+- Hashtag alanı ve sunucu sorgulu hashtag keşfi
 - Takip etme ve takip edilenlerin canlı akışı
-- Katılımcı listesiyle korunan özel sohbetler ve canlı mesajlar
-- Firestore kurallarıyla kullanıcı başına 30 saniyelik gönderi sınırı
+- Yalnızca iki sohbet katılımcısının okuyabildiği özel mesajlar
+- Gönderi başına kullanıcı için 30 saniyelik sunucu tarafı paylaşım sınırı
 
 ## Henüz açılmayanlar
 
