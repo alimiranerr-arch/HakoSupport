@@ -38,16 +38,10 @@ if (siteId) {
   overlay.hidden = true;
   overlay.innerHTML = '<section class="notice-card" role="dialog" aria-modal="true" aria-labelledby="hakoNoticeTitle"><img class="notice-art" src="https://raw.githubusercontent.com/alimiranerr-arch/MatHako2.6.8A1/main/helpy-teknik-onarim.gif" alt="Bakım çalışması animasyonu"><div class="notice-tag">SİSTEM BİLGİLENDİRMESİ</div><h2 id="hakoNoticeTitle"></h2><p class="notice-summary" id="hakoNoticeSummary"></p><div class="notice-extra" id="hakoNoticeExtra" hidden></div><div class="notice-time" id="hakoNoticeTime"></div></section>';
   document.body.append(overlay);
-  let latestSignature = "";
-  onSnapshot(noticeRef, snap => {
-    if (!snap.exists()) { overlay.hidden = true; return; }
-    const data = snap.data(), now = Date.now();
-    const start = data.startsAt?.toDate?.().getTime?.() || 0;
-    const end = data.endsAt?.toDate?.().getTime?.() || 0;
-    if (data.active !== true || !start || !end || now < start || now >= end) { overlay.hidden = true; return; }
+  const cacheKey = "hako-global-notice-cache-" + siteId;
+  function showNotice(data) {
     const title = String(data.title || "Bakım Molası");
     const message = String(data.message || "Sistem üzerinde geçici bir çalışma yürütülüyor. Lütfen daha sonra tekrar deneyin.");
-    latestSignature = [data.updatedAt?.toMillis?.() || "", title, message].join("|");
     overlay.hidden = false;
     overlay.dataset.type = data.type || "maintenance";
     overlay.querySelector("#hakoNoticeTitle").textContent = title;
@@ -64,6 +58,46 @@ if (siteId) {
       extra.textContent = "";
       extra.hidden = true;
     }
-    overlay.querySelector("#hakoNoticeTime").textContent = "Planlanan bitiş: " + new Date(end).toLocaleString("tr-TR");
+    const end = data.endsAt?.toDate?.().getTime?.() || data.endsAtMs || 0;
+    overlay.querySelector("#hakoNoticeTime").textContent = end
+      ? "Planlanan bitiş: " + new Date(end).toLocaleString("tr-TR")
+      : "Yönetici bitirene kadar bakım bildirimi etkin kalacak.";
+  }
+
+  // Daha önce alınmış aktif bildirimi sayfa açılır açılmaz göster; sunucudan
+  // gelen "bitir" (active:false) güncellemesine kadar ekranda tut.
+  try {
+    const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
+    if (cached?.active === true) showNotice(cached);
+  } catch (err) {
+    console.warn("Hako notice cache could not be read:", err);
+  }
+
+  onSnapshot(noticeRef, snap => {
+    if (!snap.exists()) {
+      overlay.hidden = true;
+      try { localStorage.removeItem(cacheKey); } catch (_) {}
+      return;
+    }
+    const data = snap.data();
+    if (data.active !== true) {
+      overlay.hidden = true;
+      try { localStorage.removeItem(cacheKey); } catch (_) {}
+      return;
+    }
+    const start = data.startsAt?.toDate?.().getTime?.() || 0;
+    if (start && Date.now() < start) return;
+
+    const cachedData = {
+      active: true,
+      title: String(data.title || "Bakım Molası"),
+      message: String(data.message || "Sistem üzerinde geçici bir çalışma yürütülüyor. Lütfen daha sonra tekrar deneyin."),
+      type: data.type || "maintenance",
+      endsAtMs: data.endsAt?.toDate?.().getTime?.() || 0
+    };
+    showNotice(cachedData);
+    try { localStorage.setItem(cacheKey, JSON.stringify(cachedData)); } catch (err) {
+      console.warn("Hako notice cache could not be saved:", err);
+    }
   }, err => console.warn("Hako global notice could not load:", err));
 }
