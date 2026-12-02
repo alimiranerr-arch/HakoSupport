@@ -34,3 +34,8 @@
 .ticket-admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 
 .ticket-closure-summary{margin:8px 0 0;padding:8px 10px;border-radius:9px;background:rgba(160,110,220,.08);color:var(--muted);font-size:12px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.notice-admin-form{border:1px solid #dce7e1;border-radius:14px;padding:16px;background:#f7fff9;margin:12px 0}
+.notice-admin-form .site-checks{margin:10px 0 16px}
+.notice-admin-form button{margin:6px 8px 0 0}
+@media(prefers-color-scheme:dark){.notice-admin-form{background:#101b15;border-color:#28553b}}
