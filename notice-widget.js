@@ -36,9 +36,8 @@ if (siteId) {
   const overlay = document.createElement("div");
   overlay.id = "hakoSiteNotice";
   overlay.hidden = true;
-  overlay.innerHTML = '<section class="notice-card" role="dialog" aria-modal="true" aria-labelledby="hakoNoticeTitle"><img class="notice-art" src="https://raw.githubusercontent.com/alimiranerr-arch/MatHako2.6.8A1/main/helpy-teknik-onarim.gif" alt="Bakım çalışması animasyonu"><div class="notice-tag">SİSTEM BİLGİLENDİRMESİ</div><h2 id="hakoNoticeTitle"></h2><p class="notice-summary" id="hakoNoticeSummary"></p><div class="notice-extra" id="hakoNoticeExtra" hidden></div><div class="notice-time" id="hakoNoticeTime"></div><button type="button" id="hakoNoticeClose">Anladım</button></section>';
+  overlay.innerHTML = '<section class="notice-card" role="dialog" aria-modal="true" aria-labelledby="hakoNoticeTitle"><img class="notice-art" src="https://raw.githubusercontent.com/alimiranerr-arch/MatHako2.6.8A1/main/helpy-teknik-onarim.gif" alt="Bakım çalışması animasyonu"><div class="notice-tag">SİSTEM BİLGİLENDİRMESİ</div><h2 id="hakoNoticeTitle"></h2><p class="notice-summary" id="hakoNoticeSummary"></p><div class="notice-extra" id="hakoNoticeExtra" hidden></div><div class="notice-time" id="hakoNoticeTime"></div></section>';
   document.body.append(overlay);
-  overlay.querySelector("#hakoNoticeClose").addEventListener("click", () => { overlay.hidden = true; });
   let latestSignature = "";
   onSnapshot(noticeRef, snap => {
     if (!snap.exists()) { overlay.hidden = true; return; }
@@ -48,8 +47,8 @@ if (siteId) {
     if (data.active !== true || !start || !end || now < start || now >= end) { overlay.hidden = true; return; }
     const title = String(data.title || "Bakım Molası");
     const message = String(data.message || "Sistem üzerinde geçici bir çalışma yürütülüyor. Lütfen daha sonra tekrar deneyin.");
-    const signature = [data.updatedAt?.toMillis?.() || "", title, message].join("|");
-    if (signature !== latestSignature) { latestSignature = signature; overlay.hidden = false; }
+    latestSignature = [data.updatedAt?.toMillis?.() || "", title, message].join("|");
+    overlay.hidden = false;
     overlay.dataset.type = data.type || "maintenance";
     overlay.querySelector("#hakoNoticeTitle").textContent = title;
     const summary = overlay.querySelector("#hakoNoticeSummary");
