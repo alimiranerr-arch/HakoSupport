@@ -54,6 +54,46 @@ if (siteId && !isHakoSupportAdmin()) {
   overlay.innerHTML = '<section class="notice-card" role="dialog" aria-modal="true" aria-labelledby="hakoNoticeTitle"><img class="notice-art" src="https://raw.githubusercontent.com/alimiranerr-arch/MatHako2.6.8A1/main/helpy-teknik-onarim.gif" alt="Bakım çalışması animasyonu"><div class="notice-tag">SİSTEM BİLGİLENDİRMESİ</div><h2 id="hakoNoticeTitle"></h2><p class="notice-summary" id="hakoNoticeSummary"></p><div class="notice-extra" id="hakoNoticeExtra" hidden></div><div class="notice-time" id="hakoNoticeTime"></div></section>';
   document.body.append(overlay);
   const cacheKey = "hako-global-notice-cache-" + siteId;
+  let authResolved = false;
+  let isSupportAdmin = false;
+  let pendingNotice = null;
+  let expiryTimer = null;
+
+  function hideNotice(clearCache = false) {
+    overlay.hidden = true;
+    if (expiryTimer) clearTimeout(expiryTimer);
+    expiryTimer = null;
+    if (clearCache) {
+      pendingNotice = null;
+      try { localStorage.removeItem(cacheKey); } catch (_) {}
+    }
+  }
+
+  function renderPendingNotice() {
+    if (!authResolved && isSupportAdmin) return;
+    if (isSupportAdmin || !pendingNotice?.active) {
+      hideNotice(false);
+      return;
+    }
+    const end = Number(pendingNotice.endsAtMs || 0);
+    if (end && Date.now() >= end) {
+      hideNotice(true);
+      return;
+    }
+    showNotice(pendingNotice);
+    if (end) {
+      if (expiryTimer) clearTimeout(expiryTimer);
+      expiryTimer = setTimeout(() => hideNotice(true), Math.max(0, end - Date.now()));
+    }
+  }
+
+  window.addEventListener("hako-support-auth-state", event => {
+    const user = event.detail || {};
+    authResolved = true;
+    isSupportAdmin = String(user.email || "").toLowerCase() === "alimiranerr@gmail.com" && user.emailVerified === true;
+    renderPendingNotice();
+  });
+
   function showNotice(data) {
     const title = String(data.title || "Bakım Molası");
     const message = String(data.message || "Sistem üzerinde geçici bir çalışma yürütülüyor. Lütfen daha sonra tekrar deneyin.");
@@ -79,25 +119,25 @@ if (siteId && !isHakoSupportAdmin()) {
       : "Yönetici bitirene kadar bakım bildirimi etkin kalacak.";
   }
 
-  // Daha önce alınmış aktif bildirimi sayfa açılır açılmaz göster; sunucudan
-  // gelen "bitir" (active:false) güncellemesine kadar ekranda tut.
+  // Cache is held until Firebase Auth confirms whether this is the admin.
   try {
     const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
-    if (cached?.active === true) showNotice(cached);
+    if (cached?.active === true) {
+      pendingNotice = cached;
+      renderPendingNotice();
+    }
   } catch (err) {
     console.warn("Hako notice cache could not be read:", err);
   }
 
   onSnapshot(noticeRef, snap => {
     if (!snap.exists()) {
-      overlay.hidden = true;
-      try { localStorage.removeItem(cacheKey); } catch (_) {}
+      hideNotice(true);
       return;
     }
     const data = snap.data();
     if (data.active !== true) {
-      overlay.hidden = true;
-      try { localStorage.removeItem(cacheKey); } catch (_) {}
+      hideNotice(true);
       return;
     }
     const start = data.startsAt?.toDate?.().getTime?.() || 0;
@@ -110,9 +150,15 @@ if (siteId && !isHakoSupportAdmin()) {
       type: data.type || "maintenance",
       endsAtMs: data.endsAt?.toDate?.().getTime?.() || 0
     };
-    showNotice(cachedData);
+    const end = cachedData.endsAtMs;
+    if (end && Date.now() >= end) {
+      hideNotice(true);
+      return;
+    }
+    pendingNotice = cachedData;
     try { localStorage.setItem(cacheKey, JSON.stringify(cachedData)); } catch (err) {
       console.warn("Hako notice cache could not be saved:", err);
     }
+    renderPendingNotice();
   }, err => console.warn("Hako global notice could not load:", err));
 }
