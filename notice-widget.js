@@ -21,6 +21,11 @@ if (siteId && !isHakoSupportAdmin()) {
   style.textContent = `
     #hakoSiteNotice{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:18px;background:rgba(5,10,20,.88);backdrop-filter:blur(8px);font-family:system-ui,-apple-system,Segoe UI,sans-serif;overflow:auto}
     #hakoSiteNotice[hidden]{display:none}
+    html.hako-notice-open, body.hako-notice-open{overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important}
+    body.hako-notice-open{position:relative}
+    body.hako-notice-open>*:not(#hakoSiteNotice),
+    body.hako-notice-open>*:not(#hakoSiteNotice) *{animation-play-state:paused!important;transition:none!important;scroll-behavior:auto!important}
+    #hakoSiteNotice:not([hidden]){position:fixed!important;inset:0!important;z-index:2147483647!important;touch-action:auto!important}
     #hakoSiteNotice .notice-card{box-sizing:border-box;width:min(620px,100%);max-height:94vh;overflow:auto;padding:clamp(18px,4vw,30px);border-radius:22px;background:#fff;color:#17243a;box-shadow:0 24px 80px rgba(0,0,0,.4);border-top:7px solid #e0a126}
     #hakoSiteNotice[data-type="technical"] .notice-card{border-top-color:#d97706}
     #hakoSiteNotice[data-type="critical"] .notice-card{border-top-color:#dc2626}
@@ -50,6 +55,8 @@ if (siteId && !isHakoSupportAdmin()) {
 
   function hideNotice() {
     overlay.hidden = true;
+    document.documentElement.classList.remove("hako-notice-open");
+    document.body.classList.remove("hako-notice-open");
     lastNoticeKey = "";
     if (expiryTimer) clearTimeout(expiryTimer);
     expiryTimer = null;
@@ -96,6 +103,8 @@ if (siteId && !isHakoSupportAdmin()) {
       lastNoticeKey = key;
     }
     overlay.hidden = false;
+    document.documentElement.classList.add("hako-notice-open");
+    document.body.classList.add("hako-notice-open");
     scheduleExpiry(end);
   }
 
