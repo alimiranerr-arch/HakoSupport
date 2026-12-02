@@ -12,7 +12,22 @@ const firebaseConfig = {
 };
 
 const siteId = document.body.dataset.siteId;
-if (siteId) {
+
+// HakoSupport admin bypass: Firebase Auth stores the signed-in user's session
+// in same-origin localStorage. This only bypasses the visual notice; it is not
+// an authorization check for protected data or admin actions.
+function isHakoSupportAdmin() {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key || !key.startsWith("firebase:authUser:") || !key.endsWith(":[DEFAULT]")) continue;
+      const user = JSON.parse(localStorage.getItem(key) || "null");
+      if (String(user?.email || "").toLowerCase() === "alimiranerr@gmail.com" && user?.emailVerified !== false) return true;
+    }
+  } catch (_) {}
+  return false;
+}
+if (siteId && !isHakoSupportAdmin()) {
   const app = initializeApp(firebaseConfig, "hako-global-notice-" + siteId);
   const db = getFirestore(app);
   const noticeRef = doc(db, "siteNotices", siteId);
