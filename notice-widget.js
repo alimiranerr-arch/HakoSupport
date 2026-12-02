@@ -4,7 +4,6 @@ const FIRESTORE_BASE = "https://firestore.googleapis.com/v1/projects/hakosupport
 const siteId = document.body?.dataset?.siteId;
 
 function isHakoSupportAdmin() {
-  if (siteId !== "hakosupport") return false;
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
