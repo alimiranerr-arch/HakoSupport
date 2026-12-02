@@ -55,6 +55,20 @@ if (siteId && !isHakoSupportAdmin()) {
     expiryTimer = null;
   }
 
+  function scheduleExpiry(end) {
+    if (expiryTimer) clearTimeout(expiryTimer);
+    expiryTimer = null;
+    if (!end) return;
+    const remaining = end - Date.now();
+    if (remaining <= 0) { hideNotice(); return; }
+    // Browsers clamp timers above 2^31-1 ms; reschedule instead of hiding early.
+    const MAX_TIMEOUT = 2147483647;
+    expiryTimer = setTimeout(() => {
+      if (Date.now() >= end) hideNotice();
+      else scheduleExpiry(end);
+    }, Math.min(remaining, MAX_TIMEOUT));
+  }
+
   function showNotice(data) {
     const title = data.title || "Bakım Molası";
     const message = data.message || "Sistem üzerinde geçici bir çalışma yürütülüyor. Lütfen daha sonra tekrar deneyin.";
@@ -82,8 +96,7 @@ if (siteId && !isHakoSupportAdmin()) {
       lastNoticeKey = key;
     }
     overlay.hidden = false;
-    if (expiryTimer) clearTimeout(expiryTimer);
-    if (end) expiryTimer = setTimeout(hideNotice, Math.max(0, end - Date.now()));
+    scheduleExpiry(end);
   }
 
   async function refreshNotice() {
