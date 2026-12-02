@@ -20,12 +20,14 @@ service cloud.firestore {
         && userDoc().moderatorPermissions[permission] == true;
     }
 
-    // Public clients may read active scheduled notices; only the verified owner can manage them.
+    // Clients must also read inactive documents so live listeners can detect deactivation.
+    // Only the verified owner can create, update, or delete notices.
     match /siteNotices/{siteId} {
-      allow get: if resource.data.active == true;
+      allow get: if true;
       allow list: if false;
-      allow create, update, delete: if admin()
+      allow create, update: if admin()
         && request.resource.data.siteId == siteId;
+      allow delete: if admin();
     }
 
     match /bugReports/{reportId} {
