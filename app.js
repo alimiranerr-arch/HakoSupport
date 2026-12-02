@@ -330,6 +330,39 @@ $("chatForm").addEventListener("submit",async e=>{e.preventDefault();const body=
 $("adminChatForm").addEventListener("submit",async e=>{e.preventDefault();const body=$("adminChatInput").value.trim();if(!body||!selectedAdminChatId)return;try{await addDoc(collection(db,"chats",selectedAdminChatId,"messages"),{uid:currentUser.uid,email:currentUser.email,text:body,createdAt:serverTimestamp()});$("adminChatInput").value="";await updateDoc(doc(db,"chats",selectedAdminChatId),{updatedAt:serverTimestamp()})}catch(err){alert("Yanıt gönderilemedi: "+err.message)}});
 $("createSiteForm").addEventListener("submit",async e=>{e.preventDefault();try{const name=$("newSiteName").value.trim();if(!name)return;await addDoc(collection(db,"sites"),{name,active:true,createdAt:serverTimestamp()});$("newSiteName").value="";setMsg("siteMessage","Yeni site eklendi.")}catch(err){setMsg("siteMessage","Site eklenemedi: "+err.message,true)}});
 
+function noticeSelectedSites(){return [...document.querySelectorAll('input[name="noticeSite"]:checked')].map(x=>x.value);}
+function watchNoticeStatuses(){
+ const root=$("noticeStatusList");if(!root||!isAdmin)return;
+ const ids=["matematiksite","orvex","hakosupport","octopus-aquaworld"];
+ ids.forEach(siteId=>{const stop=onSnapshot(doc(db,"siteNotices",siteId),snap=>{
+   const old=root.querySelector('[data-notice-site="'+siteId+'"]');if(old)old.remove();
+   const card=document.createElement("article");card.className="ticket";card.dataset.noticeSite=siteId;
+   const data=snap.exists()?snap.data():null;
+   const names={matematiksite:"Matematik Macerası",orvex:"ORVEX",hakosupport:"HakoSupport","octopus-aquaworld":"OCTOPUS AquaWorld"};
+   const h=document.createElement("h3");h.textContent=names[siteId];
+   const p=document.createElement("p");p.className="muted";
+   if(data?.active){p.textContent=(data.title||"Duyuru")+" · "+(data.type||"").toUpperCase()+" · "+(data.startsAt?.toDate?.().toLocaleString("tr-TR")||"")+" – "+(data.endsAt?.toDate?.().toLocaleString("tr-TR")||"");}
+   else p.textContent="Şu anda etkin bir ekran yok.";
+   card.append(h,p);root.append(card);
+ },err=>{root.textContent="Duyuru durumu okunamadı: "+err.message;});stops.push(stop);});
+}
+$("noticeControlForm")?.addEventListener("submit",async e=>{
+ e.preventDefault();if(!isAdmin)return;
+ const sites=noticeSelectedSites(),type=$("noticeType").value,title=$("noticeTitle").value.trim(),message=$("noticeMessage").value.trim();
+ const startsAt=new Date($("noticeStart").value),endsAt=new Date($("noticeEnd").value);
+ if(!sites.length){setMsg("noticeControlMessage","En az bir site seç.",true);return;}
+ if(!title||!message||!Number.isFinite(startsAt.getTime())||!Number.isFinite(endsAt.getTime())||endsAt<=startsAt){setMsg("noticeControlMessage","Başlık, mesaj ve geçerli bir zaman aralığı gir. Bitiş başlangıçtan sonra olmalı.",true);return;}
+ try{
+  await Promise.all(sites.map(siteId=>setDoc(doc(db,"siteNotices",siteId),{active:true,siteId,type,title,message,startsAt,endsAt,updatedAt:serverTimestamp(),updatedBy:currentUser.uid})));
+  setMsg("noticeControlMessage","Duyuru seçilen sitelerde zamanlandı/yayına alındı.");
+ }catch(err){setMsg("noticeControlMessage","Kaydedilemedi: "+err.message,true);}
+});
+$("noticeDisableSelected")?.addEventListener("click",async()=>{
+ if(!isAdmin)return;const sites=noticeSelectedSites();if(!sites.length){setMsg("noticeControlMessage","Kapatmak için en az bir site seç.",true);return;}
+ try{await Promise.all(sites.map(siteId=>setDoc(doc(db,"siteNotices",siteId),{active:false,updatedAt:serverTimestamp(),updatedBy:currentUser.uid},{merge:true})));setMsg("noticeControlMessage","Seçili sitelerde ekran kapatıldı.");}
+ catch(err){setMsg("noticeControlMessage","Kapatılamadı: "+err.message,true);}
+});
+
 $("errorCodeForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!isAdmin)return;
   const code=$("errorCodeId").value.trim().toUpperCase();
@@ -371,7 +404,7 @@ onAuthStateChanged(auth,async user=>{
 });
 function showApprovedApp(){$("pendingView").classList.add("hidden");$("appView").classList.remove("hidden");$("adminPanel").classList.toggle("hidden",!isAdmin);if(isAdmin){watchAdminData();watchBugReports(false)}}
 function watchUserTickets(){const root=$("myTickets");const q=query(collection(db,"tickets"),where("uid","==",currentUser.uid),orderBy("createdAt","desc"));stops.push(onSnapshot(q,s=>{root.innerHTML=s.empty?'<p class="muted">Henüz destek talebin yok.</p>':"";s.forEach(d=>root.append(ticketCard(d.id,d.data(),false)));},err=>{root.textContent="HAKO-2002 · Destek talepleri yüklenemedi: "+err.message;}));}
-function watchAdminData(){watchAquaWorldReports();watchAdminTickets();watchAdminChats();watchPendingUsers();watchHelpyQuotaUsers();watchHelpyQuotaRequests();watchSites();watchErrorCodes();watchBugReports(true);}
+function watchAdminData(){watchNoticeStatuses();watchAquaWorldReports();watchAdminTickets();watchAdminChats();watchPendingUsers();watchHelpyQuotaUsers();watchHelpyQuotaRequests();watchSites();watchErrorCodes();watchBugReports(true);}
 
 function watchAquaWorldReports(){
  const root=$("aquaWorldReports");if(!root||!isAdmin)return;
