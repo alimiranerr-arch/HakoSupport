@@ -1,5 +1,5 @@
 // HAKO global maintenance notice — REST polling avoids SDK/listener startup failures.
-const FIREBASE_API_KEY = "AIzaSyDpDrJQFJMErU-l7hNL5aP0Qa5upVF_Bls";
+const FIREBASE_API_KEY = "AIzaSyCfylpOZHqHk_FlsX3U7e6iyIF5HXcVR6U";
 const FIRESTORE_BASE = "https://firestore.googleapis.com/v1/projects/hakosupport-5cd3f/databases/(default)/documents/siteNotices/";
 const siteId = document.body?.dataset?.siteId;
 
