@@ -378,6 +378,7 @@ $("errorCodeForm").addEventListener("submit",async e=>{
 });
 
 onAuthStateChanged(auth,async user=>{
+  window.dispatchEvent(new CustomEvent("hako-support-auth-state", { detail: { email: user?.email || "", emailVerified: user?.emailVerified === true } }));
   stopAll();currentUser=user;profile=null;isAdmin=false;
   $("authView").classList.toggle("hidden",!!user);$("userbar").classList.toggle("hidden",!user);
   $("appView").classList.add("hidden");$("pendingView").classList.add("hidden");$("adminPanel").classList.add("hidden");
