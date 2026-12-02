@@ -36,7 +36,7 @@ if (siteId) {
   const overlay = document.createElement("div");
   overlay.id = "hakoSiteNotice";
   overlay.hidden = true;
-  overlay.innerHTML = '<section class="notice-card" role="dialog" aria-modal="true" aria-labelledby="hakoNoticeTitle"><img class="notice-art" src="https://raw.githubusercontent.com/alimiranerr-arch/MatHako2.6.8A1/main/helpy-teknik-onarim.gif" alt="Bakım çalışması animasyonu"><div class="notice-tag">SİSTEM BİLGİLENDİRMESİ</div><h2 id="hakoNoticeTitle"></h2><p class="notice-summary" id="hakoNoticeSummary"></p><div class="notice-extra" id="hakoNoticeExtra" hidden></div><div class="notice-time" id="hakoNoticeTime"></div></section>';
+  overlay.innerHTML = '<section class="notice-card" role="dialog" aria-modal="true" aria-labelledby="hakoNoticeTitle"><img class="notice-art" src="https://raw.githubusercontent.com/alimiranerr-arch/MatHako2.6.8A1/main/bakim-molasi.png?v=20261202-01" alt="Bakım çalışması animasyonu"><div class="notice-tag">SİSTEM BİLGİLENDİRMESİ</div><h2 id="hakoNoticeTitle"></h2><p class="notice-summary" id="hakoNoticeSummary"></p><div class="notice-extra" id="hakoNoticeExtra" hidden></div><div class="notice-time" id="hakoNoticeTime"></div></section>';
   document.body.append(overlay);
   const cacheKey = "hako-global-notice-cache-" + siteId;
   function showNotice(data) {
