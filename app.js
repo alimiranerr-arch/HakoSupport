@@ -353,13 +353,14 @@ $("noticeControlForm")?.addEventListener("submit",async e=>{
  if(!sites.length){setMsg("noticeControlMessage","En az bir site seç.",true);return;}
  if(!title||!message||!Number.isFinite(startsAt.getTime())||!Number.isFinite(endsAt.getTime())||endsAt<=startsAt){setMsg("noticeControlMessage","Başlık, mesaj ve geçerli bir zaman aralığı gir. Bitiş başlangıçtan sonra olmalı.",true);return;}
  try{
+  await currentUser.getIdToken(true);
   await Promise.all(sites.map(siteId=>setDoc(doc(db,"siteNotices",siteId),{active:true,siteId,type,title,message,startsAt,endsAt,updatedAt:serverTimestamp(),updatedBy:currentUser.uid})));
   setMsg("noticeControlMessage","Duyuru seçilen sitelerde zamanlandı/yayına alındı.");
  }catch(err){setMsg("noticeControlMessage","Kaydedilemedi: "+err.message,true);}
 });
 $("noticeDisableSelected")?.addEventListener("click",async()=>{
  if(!isAdmin)return;const sites=noticeSelectedSites();if(!sites.length){setMsg("noticeControlMessage","Kapatmak için en az bir site seç.",true);return;}
- try{await Promise.all(sites.map(siteId=>setDoc(doc(db,"siteNotices",siteId),{siteId,active:false,updatedAt:serverTimestamp(),updatedBy:currentUser.uid},{merge:true})));setMsg("noticeControlMessage","Seçili sitelerde ekran kapatıldı.");}
+ try{await currentUser.getIdToken(true);await Promise.all(sites.map(siteId=>setDoc(doc(db,"siteNotices",siteId),{siteId,active:false,updatedAt:serverTimestamp(),updatedBy:currentUser.uid},{merge:true})));setMsg("noticeControlMessage","Seçili sitelerde ekran kapatıldı.");}
  catch(err){setMsg("noticeControlMessage","Kapatılamadı: "+err.message,true);}
 });
 
