@@ -70,7 +70,7 @@ if (siteId && !isHakoSupportAdmin()) {
   }
 
   function renderPendingNotice() {
-    if (!authResolved) return;
+    if (!authResolved && isSupportAdmin) return;
     if (isSupportAdmin || !pendingNotice?.active) {
       hideNotice(false);
       return;
