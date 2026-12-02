@@ -359,7 +359,7 @@ $("noticeControlForm")?.addEventListener("submit",async e=>{
 });
 $("noticeDisableSelected")?.addEventListener("click",async()=>{
  if(!isAdmin)return;const sites=noticeSelectedSites();if(!sites.length){setMsg("noticeControlMessage","Kapatmak için en az bir site seç.",true);return;}
- try{await Promise.all(sites.map(siteId=>setDoc(doc(db,"siteNotices",siteId),{active:false,updatedAt:serverTimestamp(),updatedBy:currentUser.uid},{merge:true})));setMsg("noticeControlMessage","Seçili sitelerde ekran kapatıldı.");}
+ try{await Promise.all(sites.map(siteId=>setDoc(doc(db,"siteNotices",siteId),{siteId,active:false,updatedAt:serverTimestamp(),updatedBy:currentUser.uid},{merge:true})));setMsg("noticeControlMessage","Seçili sitelerde ekran kapatıldı.");}
  catch(err){setMsg("noticeControlMessage","Kapatılamadı: "+err.message,true);}
 });
 
