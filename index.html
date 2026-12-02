@@ -5,7 +5,7 @@
   <meta name="theme-color" content="#17264b"><title>HAKO Destek Merkezi</title>
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body data-site-id="hakosupport">
 <header class="topbar"><div class="topbar-links"><a class="brand" href="./">Hako Support</a><details class="discover-menu"><summary>✦ Keşfet</summary><div class="discover-dropdown"><a href="orvex/">ORVEX Form Studio <span>↗</span></a><a href="error-codes.html">Hata Kodları <span>↗</span></a></div></details></div><div id="userbar" class="hidden"><span id="userEmail"></span><button id="logoutBtn" class="btn ghost">Çıkış</button></div></header>
 <main class="shell">
   <section id="authView" class="panel auth-panel hidden">
@@ -48,6 +48,28 @@
       <h2 style="margin-top:28px">H.E.L.P.Y kullanıcı kotaları</h2><p class="muted">Onaylı kullanıcıların günlük ve ek mesaj hakları canlı olarak görüntülenir.</p><div id="helpyQuotaUsers" class="ticket-list"><p class="muted">Kullanıcı kotaları yükleniyor...</p></div>
       <h2 style="margin-top:28px">H.E.L.P.Y kota talepleri</h2><p class="muted">Kullanıcıların ek mesaj hakkı taleplerini incele. Onaylarken vereceğin ek hak miktarını sen belirlersin.</p><div id="helpyQuotaRequests" class="ticket-list"><p class="muted">Kota talepleri yükleniyor...</p></div>
       <h2 style="margin-top:28px">Site yönetimi</h2><form id="createSiteForm" class="grid two"><label>Yeni site adı<input id="newSiteName" required maxlength="60" placeholder="Örn. YeniProje"></label><div style="display:flex;align-items:end"><button class="btn primary full">Site oluştur</button></div></form><p id="siteMessage" class="message"></p><div id="siteList" class="ticket-list"></div>
+      <h2 style="margin-top:28px">🚨 Bakım ve teknik sorun ekranı</h2>
+      <p class="muted">Siteleri ayrı ayrı seç; duyurunun türünü, başlangıç ve bitiş zamanını belirle. Süre bitince ekran kendiliğinden kapanır.</p>
+      <form id="noticeControlForm" class="notice-admin-form">
+        <label>Hangi sitelerde gösterilsin?</label>
+        <div class="site-checks">
+          <label class="site-check"><input type="checkbox" name="noticeSite" value="matematiksite"><span>Matematik Macerası</span></label>
+          <label class="site-check"><input type="checkbox" name="noticeSite" value="orvex"><span>ORVEX</span></label>
+          <label class="site-check"><input type="checkbox" name="noticeSite" value="hakosupport"><span>HakoSupport</span></label>
+          <label class="site-check"><input type="checkbox" name="noticeSite" value="octopus-aquaworld"><span>OCTOPUS AquaWorld</span></label>
+        </div>
+        <div class="grid two">
+          <label>Ekran türü<select id="noticeType" required><option value="maintenance">Bakım çalışması</option><option value="technical">Teknik sorun</option><option value="critical">Büyük kesinti / acil durum</option></select></label>
+          <label>Başlık<input id="noticeTitle" maxlength="100" required placeholder="Örn. Planlı bakım çalışması"></label>
+          <label>Mesaj<textarea id="noticeMessage" maxlength="1000" rows="3" required placeholder="Kullanıcılara gösterilecek açıklama"></textarea></label>
+          <label>Başlangıç zamanı<input id="noticeStart" type="datetime-local" required></label>
+          <label>Bitiş zamanı<input id="noticeEnd" type="datetime-local" required></label>
+        </div>
+        <button class="btn primary" type="submit">Seçili sitelerde yayına al</button>
+        <button class="btn secondary" type="button" id="noticeDisableSelected">Seçili sitelerde ekranı kapat</button>
+      </form>
+      <p id="noticeControlMessage" class="message" aria-live="polite"></p>
+      <div id="noticeStatusList" class="ticket-list"><p class="muted">Yayın durumları yükleniyor...</p></div>
       <h2 style="margin-top:28px">OCTOPUS AquaWorld hata raporları</h2><p class="muted">Oyundan otomatik gelen hata kodları, teknik analiz ve tarayıcı hata izi.</p><div id="aquaWorldReports" class="ticket-list"><p class="muted">AquaWorld raporları yükleniyor...</p></div>
       <h2 style="margin-top:28px">Hata kodu yönetimi</h2>
       <p class="muted">Helpy'nin kullanacağı teknik hata kodlarını buradan ekleyebilir, düzenleyebilir veya devre dışı bırakabilirsin.</p>
@@ -69,5 +91,6 @@
 <script src="media-config.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script type="module" src="app.js"></script>
+<script type="module" src="notice-widget.js"></script>
 <script type="module" src="helpy.js"></script>
 </body></html>
