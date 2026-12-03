@@ -69,12 +69,17 @@ if (siteId && !isHakoSupportAdmin()) {
   }
 
   // Auth may finish after this independent widget has initialized.
+  window.addEventListener("hako-support-auth-state", event => {
+    const detail = event.detail || {};
+    if (detail.admin === true ||
+        (String(detail.email || "").toLowerCase() === "alimiranerr@gmail.com" && detail.emailVerified === true)) {
+      hideNotice();
+    }
+  });
   window.addEventListener("mm-auth-ready", event => {
     const user = event.detail?.user;
     if (event.detail?.admin === true ||
-        (String(user?.email || "").toLowerCase() === "alimiranerr@gmail.com" && user?.emailVerified === true)) {
-      hideNotice();
-    }
+        (String(user?.email || "").toLowerCase() === "alimiranerr@gmail.com" && user?.emailVerified === true)) hideNotice();
   });
   window.addEventListener("mm-admin-ready", hideNotice);
 
