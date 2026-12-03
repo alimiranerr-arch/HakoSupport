@@ -4,12 +4,14 @@ const FIRESTORE_BASE = "https://firestore.googleapis.com/v1/projects/hakosupport
 const siteId = document.body?.dataset?.siteId;
 
 function isHakoSupportAdmin() {
+  const matches = user => String(user?.email || "").toLowerCase() === "alimiranerr@gmail.com" && user?.emailVerified === true;
+  if (matches(window.__HAKO_AUTH_USER)) return true;
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
       if (!key || !key.startsWith("firebase:authUser:") || !key.endsWith(":[DEFAULT]")) continue;
       const user = JSON.parse(localStorage.getItem(key) || "null");
-      if (String(user?.email || "").toLowerCase() === "alimiranerr@gmail.com" && user?.emailVerified !== false) return true;
+      if (matches(user)) return true;
     }
   } catch (_) {}
   return false;
@@ -61,6 +63,16 @@ if (siteId && !isHakoSupportAdmin()) {
     expiryTimer = null;
   }
 
+  window.addEventListener("hako-support-auth-state", event => {
+    const detail = event.detail || {};
+    if (detail.admin === true || (String(detail.email || "").toLowerCase() === "alimiranerr@gmail.com" && detail.emailVerified === true)) {
+      window.__HAKO_AUTH_USER = detail;
+      hideNotice();
+    } else {
+      window.__HAKO_AUTH_USER = detail;
+    }
+  });
+
   function scheduleExpiry(end) {
     if (expiryTimer) clearTimeout(expiryTimer);
     expiryTimer = null;
@@ -109,6 +121,7 @@ if (siteId && !isHakoSupportAdmin()) {
 
   async function refreshNotice() {
     if (!document.body.contains(overlay)) return;
+    if (String(window.__HAKO_AUTH_USER?.email || "").toLowerCase() === "alimiranerr@gmail.com" && window.__HAKO_AUTH_USER?.emailVerified === true) { hideNotice(); return; }
     try {
       const url = FIRESTORE_BASE + encodeURIComponent(siteId) + "?key=" + encodeURIComponent(FIREBASE_API_KEY);
       const response = await fetch(url, { cache: "no-store" });
