@@ -71,17 +71,15 @@ if (siteId && !isHakoSupportAdmin()) {
   // Auth may finish after this independent widget has initialized.
   window.addEventListener("hako-support-auth-state", event => {
     const detail = event.detail || {};
-    if (detail.admin === true ||
-        (String(detail.email || "").toLowerCase() === "alimiranerr@gmail.com" && detail.emailVerified === true)) {
-      hideNotice();
-    }
+    window.__HAKO_AUTH_USER = detail;
+    if (detail.admin === true || (String(detail.email || "").toLowerCase() === "alimiranerr@gmail.com" && detail.emailVerified === true)) hideNotice();
   });
   window.addEventListener("mm-auth-ready", event => {
     const user = event.detail?.user;
     if (event.detail?.admin === true ||
         (String(user?.email || "").toLowerCase() === "alimiranerr@gmail.com" && user?.emailVerified === true)) hideNotice();
   });
-  window.addEventListener("mm-admin-ready", hideNotice);
+  window.addEventListener("mm-admin-ready", () => { window.__HAKO_NOTICE_ADMIN = true; hideNotice(); });
 
   function scheduleExpiry(end) {
     if (expiryTimer) clearTimeout(expiryTimer);
@@ -131,7 +129,7 @@ if (siteId && !isHakoSupportAdmin()) {
 
   async function refreshNotice() {
     if (!document.body.contains(overlay)) return;
-    if (isHakoSupportAdmin() || window.MMCloud?.admin === true) { hideNotice(); return; }
+    if (isHakoSupportAdmin() || window.MMCloud?.admin === true || window.__HAKO_NOTICE_ADMIN === true || window.__HAKO_AUTH_USER?.admin === true || (String(window.__HAKO_AUTH_USER?.email || "").toLowerCase() === "alimiranerr@gmail.com" && window.__HAKO_AUTH_USER?.emailVerified === true)) { hideNotice(); return; }
     try {
       const url = FIRESTORE_BASE + encodeURIComponent(siteId) + "?key=" + encodeURIComponent(FIREBASE_API_KEY);
       const response = await fetch(url, { cache: "no-store" });
